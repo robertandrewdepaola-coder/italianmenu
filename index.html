@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>de Paola</title>
+<meta name="theme-color" content="#1a4f9c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="de Paola">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a five-star Capri terrace at lunch, crisp linen, quiet luxury
+   IDEA: the restaurant's printed carta, opened at the table
+   PICTURE: majolica tile border and a lemon branch crest over a centred menu
+   COLOUR and TYPE: linen white, Capri blue, lemon, gold hairlines; Pinyon Script, Cormorant Garamond
+   LAYOUT: centred menu sections by course with dotted leaders, recipe opens as a card */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#081a33);--card:light-dark(#ffffff,#0c2344);--ink:light-dark(#13243f,#f2ede2);--mut:light-dark(#5d6a7e,#b7c1d0);--blu:light-dark(#1a4f9c,#7fb0ff);--lem:#f2c61f;--gold:light-dark(#a8843a,#d6b46a);--line:light-dark(#e3dccd,#24406a);--sf:#1a6fb8;--mt:#a83a2a;--vg:#4c8a3a;--sw:#b0569b;
+--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect width='48' height='48' fill='%23fff'/%3E%3Cpath d='M0 0h12a12 12 0 0 1-12 12zM48 0v12a12 12 0 0 1-12-12zM0 48v-12a12 12 0 0 1 12 12zM48 48h-12a12 12 0 0 1 12-12z' fill='%231a4f9c'/%3E%3Cpath d='M24 8l6 16-6 16-6-16z' fill='%231a4f9c' opacity='.85'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23f2c61f'/%3E%3Cpath d='M8 24h4M36 24h4' stroke='%23f2c61f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Cormorant Garamond",Georgia,serif;overflow-x:clip}
+.tiles{height:28px;background:var(--tile) 0 0/28px 28px;border-bottom:2px solid var(--gold)}
+header{text-align:center;padding:26px 18px 18px}
+.crest{width:120px;height:78px;display:block;margin:0 auto 4px}
+.script{font:400 clamp(40px,8vw,58px)/1 "Pinyon Script",cursive;color:var(--blu);margin:0}
+h1{font:500 clamp(24px,4.5vw,32px)/1.15 "Cormorant Garamond",serif;font-variant:small-caps;margin:6px 0 4px;text-wrap:balance}
+header p{margin:0 auto;max-width:34em;font-style:italic;color:var(--mut);font-size:17px}
+.rule{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--gold);margin:14px auto 0;max-width:340px}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--gold)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:820px;margin:auto;justify-content:center}
+input,select{font:17px "Cormorant Garamond",Georgia,serif;padding:10px 16px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--ink);min-height:44px}
+input{flex:1 1 240px}select{flex:1 1 200px}
+input::placeholder{font-style:italic;color:var(--mut)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.chips{margin-top:8px}
+.chip{font:500 17px "Cormorant Garamond",serif;font-variant:small-caps;min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.chip[aria-pressed=true]{background:var(--blu);border-color:var(--blu);color:#fff}
+.dot{width:8px;height:8px;transform:rotate(45deg);display:inline-block;flex:none}
+.seafood{background:var(--sf)}.meat{background:var(--mt)}.veg{background:var(--vg)}.sweet{background:var(--sw)}
+main{max-width:760px;margin:auto;padding:10px max(5vw,18px) 40px}
+.count{text-align:center;color:var(--mut);font-style:italic;font-size:16px;margin:8px 0 0}
+.course{margin-top:30px;text-align:center}
+.course h2{font:400 clamp(36px,7vw,46px)/1 "Pinyon Script",cursive;color:var(--blu);margin:0}
+.course .it{display:block;font:500 15px "Cormorant Garamond",serif;font-variant:small-caps;color:var(--gold);margin-top:2px}
+.dish{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:12px 6px;border-bottom:1px solid var(--line);text-align:left}
+.dish:hover .nm{color:var(--blu)}.dish:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.top{display:flex;align-items:baseline;gap:8px}
+.nm{font:600 20px/1.25 "Cormorant Garamond",serif}
+.lead{flex:1;border-bottom:1px dotted var(--gold);transform:translateY(-5px);min-width:16px}
+.pr{font:600 18px "Cormorant Garamond",serif;white-space:nowrap;color:var(--blu)}
+.en{display:block;font-style:italic;color:var(--mut);font-size:17px}
+.meta{display:flex;gap:7px;align-items:center;font-size:15px;color:var(--mut);margin-top:2px}
+.empty{padding:40px 0;text-align:center;color:var(--mut);font-style:italic}
+.sheet{position:fixed;inset:0;background:rgba(8,20,40,.6);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.panel{background:var(--card);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:0 0 36px;animation:up .25s ease-out;border-top:2px solid var(--gold)}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.ptile{height:20px;background:var(--tile) 0 0/20px 20px;border-bottom:1px solid var(--gold)}
+.pin{padding:14px max(6vw,20px) 0;text-align:center}
+.close{position:sticky;top:8px;float:right;margin-right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--ink);font:24px Georgia,serif;cursor:pointer}
+.panel h3.t{font:600 clamp(26px,5vw,34px)/1.15 "Cormorant Garamond",serif;margin:6px 0 2px;text-wrap:balance}
+.sub{font-style:italic;color:var(--mut);margin:0 0 10px}
+.where{font-size:16px;color:var(--mut);margin:10px 0}
+.where b{color:var(--blu);font-weight:600}
+.note{border:1px solid var(--gold);border-radius:12px;padding:8px 14px;margin:12px auto;font-style:italic;max-width:30em}
+.lab{font:400 32px/1 "Pinyon Script",cursive;color:var(--blu);margin:22px 0 6px;text-align:center}
+.body{padding:0 max(6vw,20px);text-align:left}
+ul.ing{list-style:none;padding:0;margin:0}
+ul.ing li{padding:8px 0;border-bottom:1px dotted var(--line);display:flex;gap:12px;align-items:flex-start}
+ul.ing input{min-height:auto;width:20px;height:20px;flex:none;margin-top:4px;accent-color:var(--blu)}
+ol{padding-left:24px;margin:0}ol li{margin:0 0 10px}ol li::marker{color:var(--gold);font-weight:600}
+.copy{display:block;margin:20px auto 0;font:600 17px "Cormorant Garamond",serif;font-variant:small-caps;min-height:44px;padding:8px 26px;border-radius:999px;border:1px solid var(--blu);background:var(--blu);color:#fff;cursor:pointer}
+.foot{text-align:center;color:var(--mut);font-style:italic;font-size:15px;margin-top:34px}
+footer .tiles{border-bottom:0;border-top:2px solid var(--gold)}
+</style>
+</head>
+<body>
+<div class="tiles"></div>
+<header>
+  <svg class="crest" viewBox="0 0 120 78" aria-hidden="true"><path d="M10 40 Q60 22 110 40" fill="none" stroke="#5a7a3a" stroke-width="2"/><g fill="#4c8a3a"><ellipse cx="30" cy="30" rx="11" ry="4.5" transform="rotate(-25 30 30)"/><ellipse cx="88" cy="30" rx="11" ry="4.5" transform="rotate(25 88 30)"/><ellipse cx="46" cy="22" rx="9" ry="4" transform="rotate(-50 46 22)"/><ellipse cx="74" cy="22" rx="9" ry="4" transform="rotate(50 74 22)"/></g><ellipse cx="48" cy="50" rx="14" ry="11" fill="#f2c61f"/><ellipse cx="72" cy="52" rx="14" ry="11" fill="#f2c61f"/><ellipse cx="44" cy="46" rx="5" ry="3" fill="#fff6c2" opacity=".8"/><ellipse cx="68" cy="48" rx="5" ry="3" fill="#fff6c2" opacity=".8"/><path d="M48 39v-4M72 41v-5" stroke="#5a7a3a" stroke-width="2"/></svg>
+  <h1 class="script" style="font-variant:normal">de Paola</h1>
+  <p style="font:500 clamp(22px,4vw,28px)/1.2 'Cormorant Garamond',serif;font-variant:small-caps;font-style:normal;color:var(--ink);margin:6px 0 4px">La Carta · Recipes from the Italian coast</p>
+  <p>Dishes from four menus in Liguria and Sorrento, each with a recipe to cook at home.</p>
+  <div class="rule">&#10022;</div>
+</header>
+<div class="bar">
+  <div class="row">
+    <input id="q" type="search" placeholder="Search a dish or ingredient" aria-label="Search">
+    <select id="rest" aria-label="Restaurant"></select>
+  </div>
+  <div class="row chips" id="chips" role="group" aria-label="Type"></div>
+</div>
+<main>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+  <p class="foot">Recipes are home-style versions written from the menu descriptions, not the restaurants' own. Serves 2 unless stated. Raw fish should be sashimi grade or frozen for 48 hours first.</p>
+</main>
+<footer><div class="tiles"></div></footer>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="panel" id="panel"></div></div>
+
+<script>
+{
+const RESTS={
+cen:"Hotel Cenobio dei Dogi, Terrazza Bar (Camogli)",
+lig:"Ligurian seafood trattoria (name not on menu)",
+bod:"La Bodega aperiFISH (Ligurian coast)",
+can:"La Cantinaccia (Sorrento style)"};
+const TYPES={all:"All",seafood:"Seafood",meat:"Meat",veg:"Veg",sweet:"Dessert"};
+
+// Recipes: s = serves, i = ingredients, m = method
+const R={
+gamberiPure:{i:["8 large raw local prawns","400 g floury potatoes","60 ml warm milk","20 g butter","150 g baby spinach","1 garlic clove","Extra virgin olive oil","Thyme and parsley","Salt"],m:["Boil peeled potatoes in salted water 15 to 20 min. Drain and mash with butter and milk. Season.","Wilt the spinach in a pan with oil and the crushed garlic, 2 min.","Leave heads and tails on the prawns. Sear in hot oil with the herbs, about 1 min each side.","Spoon purée onto warm plates, add spinach, lay prawns on top and finish with oil."]},
+gamberiCrudi:{i:["6 to 8 very fresh sashimi-grade prawns or scampi","Sea salt flakes","Best olive oil","Lemon wedges","Black pepper (optional)"],m:["Keep the prawns on ice until the last minute.","Peel the body and leave the head on. Split scampi in half lengthwise.","Lay on a chilled plate. Add salt, a thread of oil and lemon at the table.","To cook instead, grill in the shell over high heat for 1 min each side."]},
+marinatoAT:{i:["300 g fresh anchovies","200 g red mullet fillets","1 red (Tropea) onion, finely sliced","Juice of 4 lemons","2 tbsp white wine vinegar","Olive oil","Parsley","Salt"],m:["Freeze the fish for 48 hours first, then thaw. This makes raw curing safe.","Head the anchovies, open them flat and pull out the backbone. Pin-bone the mullet.","Lay in a glass dish. Cover with lemon juice, vinegar and a pinch of salt. Chill 3 to 4 hours until the flesh turns white.","Drain. Layer with onion, olive oil and parsley. Rest 30 min before serving."]},
+salmone:{s:"4",i:["400 g sashimi-grade salmon fillet, skin on","60 g sugar","60 g coarse salt","Zest of 1 lemon, 1 orange and 1 grapefruit","Cracked pepper","Citrus segments and olive oil to serve"],m:["Mix sugar, salt, zest and pepper.","Pack it over the flesh. Wrap tightly, put a weight on top and chill 24 to 36 hours, turning once.","Rinse off the cure and pat dry.","Slice very thin on an angle. Serve with citrus segments and oil."]},
+caprese:{i:["250 g buffalo mozzarella","2 ripe tomatoes (or 250 g cherry tomatoes)","Fresh basil","Pinch of dried oregano","Extra virgin olive oil","Salt"],m:["Bring mozzarella to room temperature for 20 min.","Slice tomatoes and mozzarella, or tear the mozzarella for a big piece.","Arrange, season with salt and oregano, add basil and a generous pour of oil."]},
+burrata:{i:["1 burrata (about 250 g)","200 g cherry tomatoes","Basil","Flaky salt","Extra virgin olive oil","Crusty bread"],m:["Rest the burrata at room temperature for 20 min.","Halve the tomatoes and season with salt and oil.","Set the burrata in the middle, open it at the table, add basil and oil."]},
+prosciuttoMelone:{i:["1 ripe rockmelon (cantaloupe)","8 thin slices prosciutto crudo","Black pepper"],m:["Chill the melon. Cut into wedges and remove skin and seeds.","Drape the prosciutto over the melon just before serving.","Add a grind of pepper."]},
+prosciuttoMozz:{i:["8 to 10 slices prosciutto crudo","250 g buffalo mozzarella or braided fior di latte","Basil","Olive oil","Bread"],m:["Take mozzarella out of the fridge 20 min early.","Lay prosciutto loosely on a platter, add the mozzarella torn in pieces.","Finish with basil and oil."]},
+piattoProsciutto:{i:["120 g prosciutto crudo, sliced paper thin","Grissini or bread","Unsalted butter (optional)"],m:["Have the deli slice it thin and lay it flat, not stacked.","Let it sit 10 min at room temperature so the fat softens.","Fold loosely onto a board and serve with grissini."]},
+taglieri:{s:"4",i:["300 g mixed salumi: prosciutto, salami, mortadella, speck","250 g mixed cheeses: pecorino, caciocavallo, parmigiano, a soft cheese","Olives","Honey or fig jam","Walnuts","Bread and grissini"],m:["Take everything out of the fridge 30 min before.","Fold the meats loosely and cut hard cheeses into rough chunks.","Fill the gaps with olives, nuts and jam. Serve with bread."]},
+bresaola:{i:["100 g bresaola, thinly sliced","Handful of rocket","40 g Parmigiano Reggiano, shaved","6 cherry tomatoes (optional)","Juice of half a lemon","Extra virgin olive oil","Black pepper"],m:["Lay bresaola flat on a plate.","Whisk lemon and oil, brush over the meat. Rest 5 min.","Pile rocket and tomatoes on top, then the shaved cheese and pepper.","For plain bresaola skip the rocket and cheese."]},
+nizzarda:{i:["Lettuce, radicchio and rocket","2 tomatoes, in wedges","160 g tin tuna in oil","6 anchovy fillets","2 eggs","Black olives (optional)","Olive oil and red wine vinegar","Salt"],m:["Boil eggs 9 min, cool in cold water, peel and quarter.","Toss leaves and tomatoes with salt, vinegar and oil.","Top with flaked tuna, anchovies, eggs and olives."]},
+rucola:{i:["100 g rocket","40 g Parmigiano, shaved","Half a red onion, very thin","Olive oil","Balsamic vinegar or lemon","Salt"],m:["Soak the onion in cold water 10 min to soften it, then drain.","Dress rocket with salt, oil and vinegar.","Top with onion and shaved parmigiano."]},
+capricciosa:{i:["Lettuce, radicchio and rocket","2 tomatoes","1 carrot, grated","125 g buffalo mozzarella","Olive oil, vinegar, salt"],m:["Wash and dry the leaves well.","Add tomato wedges and carrot.","Tear the mozzarella over the top and dress at the table."]},
+mista:{i:["Lettuce","Radicchio","Rocket","2 tomatoes","1 carrot, grated","Olive oil, red wine vinegar, salt"],m:["Wash and spin the leaves dry.","Add tomatoes and carrot.","Dress the Italian way: salt first, then vinegar, then oil. Toss and serve."]},
+pomodori:{i:["4 ripe tomatoes (Sorrento or oxheart if you can find them)","Salt","Dried oregano","Basil","Extra virgin olive oil","Half a red onion (optional)"],m:["Cut tomatoes into wedges or thick slices.","Salt them and leave 10 min to draw the juices.","Add oregano, basil, onion and plenty of oil. Mop up the juice with bread."]},
+tagliolGamberi:{i:["250 g fresh egg tagliolini","300 g raw prawns, peeled","2 small zucchini, cut in thin strips","6 cherry tomatoes, halved","1 garlic clove","Olive oil","Splash of white wine","Parsley, salt"],m:["Warm garlic in oil. Add zucchini and cook 3 min.","Add tomatoes and prawns cut in pieces. Cook 2 min, add the wine and let it bubble off.","Boil the pasta 2 min in salted water.","Toss pasta in the pan with a splash of pasta water and parsley."]},
+chicche:{i:["500 g floury potatoes","150 g plain flour","Salt","500 g ripe tomatoes, peeled and chopped","2 garlic cloves","Olive oil","Basil and parsley"],m:["Boil potatoes whole in their skins. Peel and push through a ricer while hot.","Work in the flour and a pinch of salt to a soft dough. Roll ropes 1 cm thick and cut 1 cm pieces.","Sauce: garlic in oil, add tomatoes and simmer 10 min. Add basil.","Cook gnocchi until they float, plus 30 seconds. Toss in the sauce with parsley."]},
+pesto:{s:"4",i:["50 g basil leaves","1 small garlic clove","15 g pine nuts","30 g Parmigiano, grated","15 g pecorino, grated","80 ml mild Ligurian olive oil","Pinch of coarse salt","320 g trenette or linguine","1 potato, cubed and a handful of green beans (traditional)"],m:["Pound garlic and salt in a mortar. Add basil and grind in circles, then pine nuts and cheeses. Loosen with oil. A food processor works if you pulse and keep it cold.","Boil the pasta with the potato and beans in the same pot.","Drain, keeping a cup of water. Toss off the heat with pesto and a spoon of pasta water.","The hotel adds a spoon of cream and soft goat cheese for a richer sauce."]},
+lasagnettePesto:{s:"4",i:["300 g fresh lasagne sheets, cut in squares","1 batch Genovese pesto (see Trenette al pesto)","Parmigiano to serve"],m:["Make the pesto and keep it at room temperature.","Cook the sheets 2 to 3 min in salted water.","Layer sheets and pesto loosely in warm bowls, thinning the pesto with a little pasta water."]},
+lasagnetteSugo:{s:"4",i:["300 g fresh lasagne sheets, cut in squares","200 g beef mince and 200 g pork mince","1 onion, 1 carrot, 1 celery stick, finely diced","10 g dried porcini, soaked","150 ml red wine","500 g passata","Olive oil, salt, pepper"],m:["Soften the vegetables in oil 10 min. Brown the meat.","Add wine and reduce. Add chopped porcini with their strained water and the passata.","Simmer very low for 2 hours, adding water if dry.","Cook the sheets 2 to 3 min and toss with the ragù."]},
+nero:{i:["250 g squid-ink tagliolini (or fresh pasta plus 2 sachets squid ink)","300 g squid, cleaned and sliced","1 garlic clove","6 cherry tomatoes","Splash of white wine","Parsley","Olive oil, salt, chilli (optional)"],m:["Warm garlic and chilli in oil. Add the squid and cook 2 min.","Add wine, then halved tomatoes. Cook 3 to 4 min. Stir in the ink if using sachets.","Boil the pasta, toss in the sauce with pasta water and parsley."]},
+vongole:{i:["200 g spaghetti","1 kg clams (vongole or pipis)","2 garlic cloves","60 ml olive oil","100 ml dry white wine","Parsley, chopped","Chilli (optional)"],m:["Soak clams in salted water 1 to 2 hours to purge the sand.","Warm garlic and chilli in oil. Add clams and wine, cover and cook 3 to 4 min until open. Throw away any that stay shut.","Cook spaghetti 1 min less than the packet. Finish it in the pan with the clam juices for 1 min.","Add parsley and a little more oil."]},
+portofino:{i:["200 g penne","250 g tomato sauce or passata","3 tbsp basil pesto","80 ml cream","1 garlic clove","Olive oil","Parmigiano"],m:["Warm garlic in oil, add tomato and simmer 10 min.","Stir in cream and take off the heat. Stir in the pesto.","Toss with the cooked penne and serve with parmigiano."]},
+chef:{i:["200 g spaghetti","300 g white fish fillet (snapper or bream), in pieces","250 g cherry tomatoes","A few clams (optional)","2 garlic cloves","Splash of white wine","Parsley, chilli, olive oil"],m:["Warm garlic and chilli in oil. Add halved tomatoes and cook 5 min.","Add fish and clams and the wine. Cover 3 to 4 min.","Toss in the spaghetti with pasta water. Flake the fish through gently. Finish with parsley."]},
+arrabbiata:{i:["200 g penne","400 g tin chopped tomatoes","2 garlic cloves","1 to 2 dried chillies","1 tbsp capers, rinsed","Parsley","Olive oil, salt"],m:["Warm garlic and crumbled chilli in oil without browning.","Add capers and tomatoes and simmer 15 min.","Toss with the penne and parsley."]},
+aglioOlio:{i:["200 g spaghetti","3 garlic cloves, thinly sliced","1 dried chilli","80 ml extra virgin olive oil","Parsley, chopped","Salt"],m:["Cook spaghetti in well salted water.","Gently warm oil, garlic and chilli until the garlic is pale gold.","Add the drained pasta and a ladle of pasta water. Toss hard until glossy, add parsley."]},
+pizza:{s:"2 pizzas",i:["300 g 00 flour","200 ml water","6 g salt","2 g dried yeast","150 g passata","200 g fior di latte, torn and drained","Basil","Olive oil"],m:["Mix flour, water and yeast, then add salt. Knead 10 min. Rest covered 4 to 8 hours.","Split into 2 balls, rest 1 hour.","Heat the oven to its maximum with a stone or tray inside.","Stretch by hand, spread passata, add mozzarella. Bake 7 to 10 min. Finish with basil and oil."]},
+tonno:{i:["2 tuna steaks, 2.5 cm thick","Olive oil","Rosemary, thyme, oregano","Lemon","Salt and pepper"],m:["Rub tuna with oil and herbs. Rest 15 min.","Grill on very high heat 1 to 2 min each side. Keep it pink in the middle.","Dress with oil, lemon, oregano and salt (salmoriglio)."]},
+pesceGriglia:{i:["1 whole bream or snapper, about 600 g, cleaned","Lemon slices","Parsley, rosemary, garlic","Olive oil","Salt"],m:["Score the fish twice each side. Fill the cavity with lemon, herbs and garlic.","Oil and salt the skin.","Grill or barbecue 6 to 8 min each side, or roast at 200°C for 20 min.","Serve with lemon and a dressing of oil and parsley."]},
+verdureCaprino:{i:["1 eggplant","2 zucchini","1 red and 1 yellow capsicum","150 g soft goat cheese","Dried oregano","Olive oil, salt"],m:["Slice the vegetables 1 cm thick, toss with oil and salt.","Grill or roast at 200°C for 20 to 25 min until soft and coloured.","Crumble goat cheese over while warm. Add oregano and oil."]},
+omelette:{s:"1",i:["3 eggs","20 g Parmigiano, grated","Salt","Knob of butter","For the ham version: 2 slices cooked ham and 30 g cheese"],m:["Beat eggs with parmigiano and salt.","Melt butter in a non-stick pan on medium heat. Pour in eggs and stir until just set.","Add ham and cheese if using, fold and slide onto a plate."]},
+formaggi:{s:"4",i:["4 or 5 cheeses: Parmigiano, pecorino, gorgonzola, a soft goat cheese, a washed rind","Honey","Fig jam","Walnuts","Pear slices","Bread"],m:["Take cheese out of the fridge 30 min early.","Lay out mild to strong.","Add honey with the gorgonzola and pecorino, jam and pear with the rest."]},
+crostatina:{s:"4 tarts",i:["250 g plain flour","125 g cold butter","100 g sugar","1 egg plus 1 yolk","Zest of 1 lemon","Pinch of salt and bicarb","300 ml custard (crema pasticcera) or berry jam","300 g raspberries, blackberries, blueberries"],m:["Rub butter into flour, sugar, salt and bicarb. Add egg, yolk and zest. Bring together, wrap and chill 30 min.","Line 4 tart tins. Blind bake at 180°C for 15 to 18 min. Cool.","Fill with custard and pile berries on top."]},
+flanChoc:{s:"4",i:["100 g dark chocolate","300 ml milk","2 eggs plus 1 yolk","60 g sugar","15 g plain flour","1 tsp vanilla","Butter for the moulds"],m:["Heat milk, melt chocolate into it.","Whisk eggs, yolk, sugar, flour and vanilla. Whisk in the chocolate milk.","Pour into buttered ramekins. Bake in a water bath at 160°C for 30 to 35 min.","Chill at least 3 hours and turn out."]},
+semifreddo:{s:"6",i:["3 egg yolks","80 g sugar","300 ml thickened cream","100 g torrone (nougat), chopped","Sauce: 100 g dark chocolate and 100 ml cream"],m:["Whisk yolks and sugar over simmering water until thick and hot to the touch (70°C). Cool.","Whip the cream to soft peaks and fold in with the nougat.","Freeze in a lined loaf tin for 6 hours.","Melt chocolate into hot cream. Slice the semifreddo and pour the hot sauce over."]},
+pannaCotta:{s:"4",i:["500 ml cream","80 g sugar","1 vanilla pod","3 gelatine leaves (6 g)","250 g strawberries","40 g sugar and a squeeze of lemon for the sauce"],m:["Soak gelatine in cold water 5 min.","Heat cream, sugar and vanilla until steaming. Off the heat, squeeze and stir in the gelatine.","Pour into moulds and chill at least 4 hours.","Blend strawberries, sugar and lemon. Sieve, and spoon over the turned-out panna cotta."]},
+fragole:{i:["400 g strawberries","1 tbsp sugar","Squeeze of lemon","4 scoops fior di latte or vanilla gelato"],m:["Hull and quarter the strawberries.","Toss with sugar and lemon and rest 20 min.","Spoon into bowls with the gelato."]},
+frutta:{s:"4",i:["Apples","Pears","Bananas","Strawberries","Rockmelon","Peaches in season","Lemon"],m:["Chill the fruit.","Cut just before serving. Brush apple and pear with lemon so they stay white.","Arrange on a large platter."]},
+bosco:{i:["300 g raspberries, blackberries and blueberries","1 tsp sugar (optional)","Squeeze of lemon","Mint"],m:["Rinse gently and dry on paper towel.","Toss with sugar and lemon just before serving.","Add mint. For the gelato version, add 2 scoops each."]},
+macedonia:{s:"4",i:["1 apple","1 pear","1 banana","200 g strawberries","Quarter of a rockmelon","Juice of 1 orange and 1 lemon","1 to 2 tbsp sugar","Splash of maraschino (optional)"],m:["Dice the fruit into small even pieces.","Toss with juice, sugar and liqueur.","Chill 30 min so the juices come out."]},
+ananas:{s:"4",i:["1 ripe pineapple","60 ml Grand Marnier","1 tbsp sugar","Mint"],m:["Peel, core and slice the pineapple.","Sprinkle with sugar and Grand Marnier.","Chill 30 min, spooning the juices over once."]},
+gelato:{s:"6",i:["500 ml full cream milk","200 ml cream","130 g sugar","3 egg yolks","1 tsp vanilla"],m:["Heat milk and cream. Whisk yolks and sugar.","Pour hot milk on the yolks, return to the pan and stir until 82°C or it coats a spoon.","Chill overnight, add vanilla and churn. Or buy good gelato and serve 3 flavours."]},
+acciugheSalate:{i:["8 salt-packed whole anchovies","2 ripe tomatoes","1 garlic clove, finely chopped","Parsley","Dried oregano","Olive oil"],m:["Rinse off the salt. Pull each fish open and remove the spine.","Soak the fillets in cold water 10 min, then dry.","Lay on sliced tomato. Dress with oil, garlic, parsley and oregano."]},
+mozzAcciughe:{i:["250 g mozzarella","2 tomatoes","8 salted anchovy fillets in oil","Basil","Oregano","Olive oil"],m:["Slice mozzarella and tomatoes.","Lay an anchovy fillet on each slice of mozzarella.","Add basil, oregano and oil."]},
+acciugheLimone:{i:["400 g very fresh anchovies","Juice of 4 lemons","1 garlic clove, sliced","Parsley","Chilli","Olive oil, salt","2 tomatoes to serve"],m:["Freeze the fish 48 hours first, then thaw.","Open the anchovies flat and remove the spine.","Cover with lemon juice and salt. Chill 3 hours until white.","Drain, cover with oil, garlic, parsley and chilli. Serve with tomato."]},
+muscoliMarinara:{i:["1 kg mussels, scrubbed and debearded","2 garlic cloves","100 ml white wine","200 g cherry tomatoes, halved","Parsley","Chilli","Olive oil","Bread"],m:["Warm garlic and chilli in oil. Add tomatoes and cook 3 min.","Add mussels and wine. Cover and cook 4 to 5 min, shaking the pan, until open.","Throw away any that stay shut. Add parsley. Serve with bread for the juice."]},
+mosciame:{i:["80 g mosciame di tonno (air-dried salted tuna, from an Italian deli)","2 ripe tomatoes","Extra virgin olive oil","Lemon","Black pepper"],m:["Slice the mosciame paper thin.","Lay over sliced tomatoes.","Dress with oil, a little lemon and pepper. If you cannot find mosciame, use tuna bresaola."]},
+spada:{i:["100 g smoked swordfish, thinly sliced","2 tomatoes","Rocket","Lemon","Olive oil","Black pepper"],m:["Lay the swordfish flat on a plate.","Brush with oil and lemon and rest 5 min.","Serve with tomato slices and a little rocket."]},
+tonnoTimo:{i:["250 g sashimi-grade tuna loin (or bought smoked tuna)","2 tbsp fresh thyme leaves","Salt and pepper","Olive oil","Lemon","2 tomatoes"],m:["Roll the tuna in thyme, salt and pepper.","Sear in a smoking pan 30 seconds each side. Chill 30 min.","Slice thin and serve with tomato, oil and lemon."]},
+antipastoMare:{s:"4",i:["Salted and lemon anchovies (see those recipes)","300 g baby octopus","Mosciame, smoked swordfish and smoked tuna","Celery, parsley, lemon, olive oil","Tomatoes"],m:["Simmer the baby octopus in salted water 20 min. Cool and halve.","Dress octopus with lemon, oil, celery and parsley.","Arrange everything on one big platter with sliced tomatoes."]},
+musselRagu:{i:["200 g spaghetti","1 kg mussels","2 garlic cloves","300 g passata (skip for a lighter white version)","Splash of white wine","Parsley, chilli, olive oil"],m:["Steam mussels open with the wine in a covered pan. Strain and keep the liquid. Shell most of them.","Warm garlic and chilli in oil, add passata and the strained liquid. Simmer 10 min.","Add the mussels, then the spaghetti, a little underdone. Toss 1 min with parsley."]},
+seppioline:{i:["200 g spaghetti","400 g baby cuttlefish and small squid, cleaned","1 garlic clove and half an onion","250 g cherry tomatoes","Splash of white wine","Parsley, chilli, olive oil"],m:["Soften onion and garlic in oil.","Add the seafood, cook 2 min, add wine.","Add tomatoes and simmer gently 20 min until tender.","Toss with spaghetti and parsley."]},
+fritto:{i:["500 g squid, cut in rings (or whole if small)","100 g plain flour","50 g fine semolina","Salt","Oil for frying","Lemon"],m:["Pat the squid very dry.","Toss in flour and semolina, shake off the excess.","Fry in small batches in oil at 180°C for 1 to 2 min until pale gold.","Drain, salt straight away, serve with lemon."]},
+frittoMisto:{s:"4",i:["300 g squid rings","200 g fresh anchovies","4 small red mullet","8 prawns","150 g plain flour and 50 g semolina","Oil for frying","Salt, lemon"],m:["Clean the fish and dry everything well.","Dust in flour and semolina.","Fry each kind separately at 180°C: squid and prawns 1 to 2 min, small fish 2 to 3 min.","Drain, salt and serve at once with lemon."]},
+calamariGriglia:{i:["500 g small squid, cleaned, tentacles kept","Olive oil","1 garlic clove, chopped","Parsley","Chilli","Lemon","Salt"],m:["Dry the squid and toss in oil and salt.","Grill on very high heat 1 to 2 min each side. Large squid: score the body and give it 3 min a side.","Dress with oil, garlic, parsley, chilli and lemon."]},
+moscardini:{i:["600 g baby octopus, cleaned","2 garlic cloves and half an onion","300 g tomatoes","100 ml white wine","Black olives","Parsley","Olive oil"],m:["Stewed: soften onion and garlic, add octopus, wine and tomatoes. Cover and cook gently 40 min.","Grilled: simmer 10 min, drain, grill 2 min with oil and lemon.","Fried: dust in flour and fry at 180°C for 3 min."]},
+ostriche:{i:["12 oysters","Crushed ice","Lemon","Mignonette: 1 shallot finely diced, 3 tbsp red wine vinegar, pepper"],m:["Hold the oyster in a cloth, cup side down.","Push the knife into the hinge and twist to pop it. Slide the blade under the top shell to cut the muscle.","Serve on ice with lemon and mignonette."]},
+ricciola:{i:["300 g sashimi-grade kingfish (ricciola)","1 celery stick, very finely diced","Zest of half a lemon","Extra virgin olive oil","Salt","Grated mullet bottarga"],m:["Keep the fish very cold. Dice into 5 mm cubes.","Just before serving, mix with celery, zest, oil and salt.","Shape on cold plates and grate bottarga over."]},
+ceviche:{i:["300 g white fish fillet","150 g raw prawns, peeled","Juice of 4 limes","Half a red onion, thin","1 chilli","Coriander","Salt"],m:["Cut the fish into 1.5 cm cubes and halve the prawns.","Cover with lime juice and salt. Chill 15 to 20 min.","Drain most of the juice. Add onion, chilli and coriander."]},
+acciugheFritte:{i:["500 g fresh anchovies","100 g plain flour","Oil for frying","Salt","Lemon"],m:["Remove heads and gut. Open flat if you like.","Dust in flour.","Fry at 180°C for 2 min, drain, salt and serve with lemon."]},
+bresaolaTonno:{i:["80 g tuna bresaola (cured tuna)","250 g buffalo mozzarella","Basil sauce: 30 g basil, 80 ml oil, pinch of salt"],m:["Blend basil, oil and salt until smooth.","Lay tuna slices on the plate with torn mozzarella.","Spoon the basil sauce around."]},
+baccala:{s:"4",i:["400 g salt cod, soaked 48 hours (or fresh cod)","300 g potatoes, boiled and mashed","1 egg","Parsley and garlic","Breadcrumbs","Oil for frying","Caponata: 1 eggplant, 1 celery stick, 1 onion, 200 g tomatoes, 1 tbsp capers, olives, 2 tbsp vinegar, 1 tbsp sugar"],m:["Caponata: fry eggplant cubes until golden. Soften onion and celery, add tomatoes, capers and olives 10 min. Add eggplant, vinegar and sugar. Cool.","Poach cod 8 min, flake and mix with potato, egg, parsley and garlic.","Roll small balls, coat in crumbs and fry at 175°C for 3 min.","Serve warm on the caponata."]},
+impepata:{i:["1 kg mussels","2 garlic cloves","1 tbsp freshly cracked black pepper","Parsley","Lemon","Olive oil","Focaccia, toasted"],m:["Warm garlic in oil.","Add mussels, cover and cook 4 to 5 min until open.","Add lots of pepper and parsley. Serve with lemon and focaccia."]},
+zuppetta:{i:["1.2 kg mixed shellfish: clams, mussels, razor clams, venus clams","2 garlic cloves","100 ml white wine","100 ml fish stock","Parsley","Olive oil","Toasted focaccia or bread"],m:["Purge the clams in salted water 1 hour. Scrub mussels.","Warm garlic in oil. Add shellfish and wine, cover 4 to 5 min.","Add stock and bring to the boil. Finish with parsley.","Serve in bowls over toasted focaccia. For the sauté version, skip the stock."]},
+arrabbiataMare:{i:["200 g spaghettone (thick spaghetti)","300 g whole prawns","2 garlic cloves","1 chilli","1 tbsp tomato paste","Splash of brandy","Olive oil","Bottarga to grate"],m:["Peel the prawns. Fry heads and shells in oil 3 min, crushing them. Add tomato paste, brandy and 300 ml water. Simmer 20 min and strain. This is the bisque.","Warm garlic and chilli in oil, add the bisque and reduce by half.","Add the prawn tails 1 min, then the pasta. Toss with pasta water.","Finish with grated bottarga."]},
+scoglio:{s:"4",i:["350 g taglierini or scialatielli","8 prawns and 4 scampi or Moreton Bay bugs","300 g squid, sliced","500 g mussels and 500 g clams","3 garlic cloves","250 g cherry tomatoes","150 ml white wine","Parsley, chilli, olive oil"],m:["Steam mussels and clams open with half the wine. Strain and keep the liquid.","Warm garlic and chilli in oil. Add squid 2 min, then prawns and scampi.","Add the rest of the wine, tomatoes and the shellfish liquid. Simmer 4 min.","Return the shellfish, toss with the pasta and parsley."]},
+pacchero:{i:["200 g paccheri","4 anchovy fillets","200 g white fish fillet, in pieces","250 g cherry tomatoes","1 garlic clove","3 tbsp breadcrumbs","1 tbsp pine nuts","Olive oil, parsley"],m:["Toast breadcrumbs and pine nuts in a little oil until golden. Set aside.","Melt anchovies in oil with garlic. Add tomatoes 5 min, then the fish 3 min.","Toss with the paccheri.","Serve topped with the crunchy crumbs."]},
+grigliata:{i:["4 king prawns","4 scampi","1 squid","1 cuttlefish","Olive oil, garlic, parsley, lemon","Roast or fried potatoes to serve"],m:["Butterfly the prawns and split the scampi. Score the squid and cuttlefish.","Marinate everything 15 min in oil, garlic, parsley and lemon.","Grill on high heat: shellfish 2 min a side, squid and cuttlefish 2 to 3 min a side.","Serve with potatoes. For the mixed grill, add a bream fillet and pre-cooked octopus."]},
+pesceLigure:{i:["1 whole snapper or 2 bream fillets","400 g potatoes, thinly sliced","Handful of Taggiasca or small black olives","1 tbsp pine nuts","1 tbsp capers","150 g cherry tomatoes","100 ml white wine","Thyme or marjoram","Olive oil, salt"],m:["Toss potatoes in oil and salt. Roast at 200°C for 15 min.","Lay the fish on top. Scatter olives, pine nuts, capers, tomatoes and herbs.","Pour over the wine and oil. Roast 20 to 25 min until the fish flakes."]},
+piovra:{s:"4",i:["1.2 kg octopus","3 garlic cloves","1 chilli","400 g cherry tomatoes","Black olives and 1 tbsp capers","100 ml white wine","Oregano and parsley","Olive oil"],m:["Warm garlic and chilli in oil in a heavy pot.","Add the whole octopus. It will release its own water.","Add wine, tomatoes, olives and capers. Cover tightly and cook very low 60 to 75 min until tender.","Rest 10 min in the pot, cut and serve with bread."]},
+siciliana:{i:["1 fennel bulb, shaved thin","2 oranges, in segments","8 prawns","Dill","Olive oil, salt"],m:["Boil the prawns 2 min, cool and peel.","Toss fennel and orange with oil and salt.","Top with prawns and dill."]},
+bodegaSalad:{i:["Mixed leaves (misticanza)","150 g sashimi salmon or smoked salmon","1 avocado","2 tbsp guacamole","Sesame seeds","Lime and olive oil"],m:["Slice salmon and avocado.","Dress leaves with lime, oil and salt.","Top with salmon, avocado and a spoon of guacamole. Scatter sesame."]},
+verdureGrigliate:{s:"4",i:["1 eggplant","2 zucchini","2 capsicums","1 radicchio (optional)","Olive oil","1 garlic clove","Mint or parsley","Salt, vinegar"],m:["Slice eggplant and zucchini 1 cm thick, cut capsicum in strips.","Grill dry on a very hot pan until marked and soft.","Dress with oil, sliced garlic, herbs, salt and a few drops of vinegar. Serve warm or cold."]},
+fries:{i:["800 g potatoes","Oil for frying","Salt","For sweet potato fries: 1 tbsp cornflour"],m:["Cut into 1 cm sticks. Soak 30 min in cold water and dry well.","Sweet potato: toss in cornflour.","Fry at 150°C for 6 min. Drain.","Fry again at 185°C for 3 min until crisp. Salt."]},
+tiramisu:{s:"6",i:["250 g mascarpone","3 eggs (pasteurised), separated","75 g sugar","200 g savoiardi biscuits","300 ml strong coffee, cooled","Cocoa powder"],m:["Whisk yolks and sugar pale. Beat in mascarpone.","Whisk whites to stiff peaks and fold in.","Dip biscuits briefly in coffee and layer with the cream.","Chill 6 hours. Dust with cocoa."]},
+tatin:{s:"6",i:["6 firm apples","100 g sugar","50 g butter","1 sheet puff pastry","Vanilla gelato to serve"],m:["Melt sugar in a 24 cm ovenproof pan to a deep amber caramel. Stir in butter.","Pack in peeled apple quarters. Cook 10 min.","Cover with pastry, tuck the edges in. Bake at 190°C for 30 min.","Rest 5 min, turn out onto a plate and serve with gelato."]},
+cheesecake:{s:"8",i:["200 g plain sweet biscuits","80 g butter, melted","500 g cream cheese","120 g sugar","2 eggs","150 g sour cream","Vanilla and lemon zest"],m:["Crush biscuits, mix with butter and press into a lined 20 cm tin.","Beat cream cheese and sugar smooth. Add eggs, sour cream, vanilla and zest.","Bake in a water bath at 150°C for 50 min. Turn off the oven and leave 1 hour.","Chill overnight."]},
+flanCaramelo:{s:"6",i:["150 g sugar for the caramel","500 ml milk","4 eggs","80 g sugar","1 tsp vanilla"],m:["Melt 150 g sugar to amber. Pour into a mould and swirl.","Heat milk. Whisk eggs, sugar and vanilla, then whisk in the milk.","Strain into the mould. Bake in a water bath at 160°C for 45 min.","Chill overnight and turn out."]},
+acciugheBurro:{i:["1 tin Cantabrian anchovy fillets in oil","100 g good cold butter","Crusty bread, toasted"],m:["Chill the butter and cut in thick slices.","Lay butter on warm toast and an anchovy on top.","Eat straight away."]},
+fiori:{s:"4",i:["12 zucchini flowers","125 g mozzarella, cut in sticks","4 slices ham","100 g plain flour","150 ml cold sparkling water","Oil for frying","Salt"],m:["Open each flower and remove the stamen.","Wrap a mozzarella stick in a strip of ham and slide it inside. Twist the petals shut.","Whisk flour and sparkling water to a thin batter.","Dip and fry at 180°C for 2 to 3 min. Salt and serve hot."]},
+polpo:{s:"4",i:["1 kg octopus","1 bay leaf","2 potatoes, boiled and cubed (optional)","1 celery stick, sliced","Parsley","1 garlic clove","Juice of 1 lemon","Olive oil"],m:["Bring a pot of water to the boil with the bay leaf. Dip the octopus in 3 times, then lower it in.","Simmer 45 to 60 min until a knife slides in. Cool in the water.","Cut into pieces. Toss with potato, celery, parsley, garlic, lemon and oil."]},
+polpoBrace:{i:["1 kg octopus, cooked as for octopus salad","Olive oil","Lemon","Paprika or chilli (optional)","Parsley"],m:["Cook and cool the octopus.","Cut off the tentacles and brush with oil.","Grill on high heat 2 to 3 min a side until charred.","Dress with oil, lemon and parsley."]},
+tropea:{i:["Mixed leaves","2 tomatoes","160 g tin tuna","3 tbsp corn kernels","Half a red onion","Olive oil, vinegar, salt"],m:["Slice the onion thin.","Toss leaves, tomato, corn and onion.","Top with tuna and dress."]},
+agrumi:{i:["2 oranges","1 mandarin or grapefruit","100 g rocket","40 g walnuts","Olive oil, salt, pepper"],m:["Peel and slice the citrus into rounds.","Lay over the rocket.","Add walnuts, oil, salt and pepper."]},
+amalfi:{i:["Mixed leaves","Grilled vegetables (see grilled vegetables)","125 g mozzarella","2 tomatoes","Olive oil, salt"],m:["Make or buy grilled vegetables.","Lay leaves, tomatoes and vegetables in a bowl.","Top with torn mozzarella and dress."]},
+ravioli:{s:"4",i:["Dough: 300 g 00 flour, 3 eggs","Filling: 250 g burrata, drained overnight, 40 g Parmigiano, basil, salt","Sauce: 300 g cherry tomatoes, 1 garlic clove, basil, olive oil"],m:["Knead flour and eggs 10 min, rest 30 min. Roll thin.","Mix filling. Place teaspoons on the sheet, cover with a second sheet, press out air and cut.","Sauce: garlic in oil, add halved tomatoes 8 min, then basil.","Boil ravioli 3 min, toss gently in the sauce. Shop-bought ravioli work too."]},
+gorgonzola:{i:["400 g potato gnocchi or burrata ravioli","150 g gorgonzola dolce","100 ml cream","40 g walnuts, chopped","4 slices speck, in strips","Parmigiano"],m:["Fry the speck until crisp. Set aside.","Melt gorgonzola into the cream on low heat.","Toss with the cooked gnocchi or ravioli.","Top with walnuts, speck and parmigiano."]},
+sorrentina:{i:["500 g potato gnocchi","500 g passata","1 garlic clove","Basil","200 g fior di latte, diced","40 g Parmigiano","Olive oil"],m:["Simmer garlic, oil and passata 15 min. Add basil.","Boil gnocchi until they float. Toss in the sauce with half the mozzarella.","Tip into a baking dish, top with the rest of the mozzarella and parmigiano.","Bake at 220°C for 10 min until bubbling."]},
+lasagna:{s:"6",i:["250 g lasagne sheets","Ragù: 500 g beef mince, onion, carrot, celery, 150 ml red wine, 700 g passata","Béchamel: 50 g butter, 50 g flour, 600 ml milk, nutmeg","80 g Parmigiano"],m:["Brown the vegetables and mince. Add wine, then passata. Simmer 1.5 hours.","Béchamel: cook butter and flour 1 min, whisk in milk until thick. Season with nutmeg.","Layer sauce, sheets, ragù, béchamel and cheese. Finish with béchamel and cheese.","Bake at 180°C for 40 min. Rest 15 min."]},
+polpette:{s:"4",i:["320 g spaghetti","300 g beef mince","1 egg","50 g breadcrumbs soaked in milk","30 g Parmigiano","Parsley and garlic","700 g passata","Basil, olive oil"],m:["Mix mince, egg, squeezed bread, cheese, parsley and garlic. Roll 12 balls.","Brown in oil.","Add passata and basil. Simmer 30 min.","Serve 3 meatballs each on spaghetti with the sauce."]},
+peppiniello:{i:["200 g spaghetti","300 g cherry tomatoes","160 g tin tuna in oil","Handful of black olives","1 garlic clove","Basil, olive oil"],m:["Warm garlic in oil, add halved tomatoes and cook 8 min.","Add olives and flaked tuna for 1 min.","Toss with spaghetti and basil."]},
+scugnizzo:{i:["200 g spaghetti","400 g cherry tomatoes","2 garlic cloves","Basil","Olive oil","Salt","Chilli (optional)"],m:["Warm garlic in oil. Add halved tomatoes and salt.","Cook on high heat 8 to 10 min, squashing them.","Toss with spaghetti, basil and a splash of pasta water."]},
+spaghettiPolpo:{i:["200 g spaghetti","400 g octopus, cooked as for octopus salad","300 g cherry tomatoes","2 garlic cloves","Chilli","Splash of white wine","Parsley, olive oil"],m:["Cut the cooked octopus into small pieces.","Warm garlic and chilli in oil. Add octopus and wine.","Add tomatoes and simmer 10 min.","Toss with spaghetti and parsley."]},
+cantinaccia:{i:["200 g penne","250 g mushrooms, sliced","60 g prosciutto crudo, in strips","400 g passata","1 garlic clove","Parsley, olive oil","Parmigiano"],m:["Fry mushrooms in oil with garlic until golden.","Add prosciutto for 1 min, then passata. Simmer 15 min.","Toss with penne, parsley and parmigiano."]},
+penneSiciliana:{i:["200 g penne","1 eggplant, cubed","400 g passata","1 garlic clove","125 g mozzarella, diced","Basil","Oil for frying"],m:["Fry the eggplant cubes until golden. Drain.","Simmer garlic, oil and passata 15 min.","Add the eggplant and toss with penne.","Stir in mozzarella off the heat so it just melts. Add basil."]},
+salmonePenne:{i:["200 g penne","150 g smoked salmon, in strips","200 ml cream","1 shallot, finely diced","1 tbsp tomato paste (optional)","Splash of vodka (optional)","Chives, butter"],m:["Soften shallot in butter.","Add vodka and let it bubble, then tomato paste and cream. Simmer 3 min.","Add salmon off the heat.","Toss with penne and chives."]},
+paccheriBaccala:{i:["200 g paccheri","250 g salt cod, soaked 48 hours (or fresh cod)","300 g cherry tomatoes","Handful of black olives","1 tbsp capers","2 garlic cloves","Parsley, olive oil"],m:["Cut the cod into pieces.","Warm garlic in oil, add tomatoes 5 min.","Add olives, capers and cod. Cook gently 6 min.","Toss with paccheri and parsley."]},
+mazzancolle:{i:["4 to 8 king prawns, shell on","Olive oil","1 garlic clove","Parsley","Lemon","Salt"],m:["Split the prawns down the back and remove the vein.","Brush with oil, garlic and salt.","Grill shell side down 2 min, flip for 1 min.","Finish with parsley and lemon."]},
+orata:{i:["2 bream or snapper fillets, skin on","Olive oil","Salt","Lemon","Salmoriglio: oil, lemon, oregano, garlic"],m:["Score the skin, dry it well, salt and oil.","Grill skin side down 3 to 4 min until crisp.","Flip for 1 min.","Spoon over the salmoriglio."]},
+patateForno:{s:"4",i:["800 g potatoes, in wedges","4 garlic cloves, whole","Rosemary","Olive oil","Salt"],m:["Heat the oven to 200°C.","Toss everything on a tray.","Roast 40 min, turning once, until golden."]},
+olive:{s:"4",i:["200 g mixed olives","Pickled vegetables: cauliflower, carrot, capsicum, celery","250 ml white wine vinegar, 250 ml water, 1 tbsp sugar, 1 tbsp salt","Olive oil, oregano, chilli"],m:["Bring vinegar, water, sugar and salt to the boil.","Blanch the cut vegetables in it 3 min. Drain and cool.","Cover with oil, oregano and chilli. Keeps a week in the fridge.","Serve with the olives."]},
+stufate:{s:"4",i:["1 eggplant","2 zucchini","1 capsicum","1 potato","1 onion","300 g tomatoes","Basil","Olive oil, salt"],m:["Cut everything into chunks.","Soften the onion in oil, add potato and capsicum 10 min.","Add eggplant, zucchini and tomatoes. Cover and cook gently 30 min.","Finish with basil. Good warm or at room temperature."]},
+parmigiana:{s:"6",i:["2 large eggplants","Flour","Oil for frying","700 g passata","Basil","250 g fior di latte, sliced","80 g Parmigiano"],m:["Slice eggplant 1 cm thick, salt 30 min, rinse and dry.","Dust in flour and fry until golden.","Simmer passata with basil 15 min.","Layer sauce, eggplant, mozzarella and parmigiano. Bake at 180°C for 40 min. Rest 20 min."]},
+bistecca:{i:["1 scottona rib eye, T-bone or fillet, 3 to 4 cm thick (600 g to 1 kg)","Flaky salt","Black pepper","Rosemary","Olive oil"],m:["Take the steak out 1 hour before.","Grill on very high heat 4 to 5 min a side for medium rare. Fillet: 3 min a side, then rest.","Rest 5 to 10 min on a board.","Slice, add salt, pepper and a little rosemary oil."]},
+tagliata:{i:["500 g sirloin or rump, 3 cm thick","Rocket","Cherry tomatoes","Shaved Parmigiano","Balsamic vinegar","Olive oil, salt"],m:["Grill 3 to 4 min a side and rest 5 min.","Slice thin across the grain.","Lay on rocket with tomatoes. Add parmigiano, balsamic, oil and salt."]},
+mistoCarni:{i:["2 chicken thighs, boneless","2 Italian pork sausages","1 beef steak","Rosemary, garlic, olive oil","Lemon, salt"],m:["Marinate the chicken 1 hour in oil, garlic, rosemary and lemon.","Grill sausages 12 to 15 min, turning.","Grill chicken 6 to 7 min a side until cooked through.","Grill the steak last, 3 min a side. Rest, slice and serve together."]},
+pollo:{i:["2 boneless chicken legs or thighs","2 garlic cloves","Rosemary","Juice of 1 lemon","Olive oil, salt, pepper"],m:["Marinate in oil, lemon, garlic and rosemary for 1 hour.","Grill skin side down 6 to 7 min, flip for 5 to 6 min until cooked through.","Rest 5 min."]},
+salsiccia:{i:["4 Italian pork sausages (fennel style)","Olive oil","Bread or roast potatoes"],m:["Prick the sausages lightly.","Grill on medium heat 12 to 15 min, turning often.","Rest 2 min and serve."]},
+maiale:{i:["2 pork chops, 2.5 cm thick","Sage, rosemary, garlic","Olive oil","Salt and pepper"],m:["Rub chops with oil, chopped herbs and garlic. Rest 30 min.","Grill 4 to 5 min a side to 63°C inside.","Rest 5 min."]},
+scaloppine:{i:["4 thin pork escalopes","Flour","20 g butter and 1 tbsp oil","Lemon: juice of 1 lemon, 100 ml stock, parsley","Mushroom: 200 g mushrooms, 100 ml stock or cream","White wine: 100 ml dry white wine"],m:["Pound the meat thin, season and dust in flour.","Brown in butter and oil 1 to 2 min a side. Remove.","Make the sauce in the same pan: lemon and stock, or fried mushrooms with stock or cream, or white wine reduced by half.","Return the meat for 1 min to coat."]},
+sanGennaro:{s:"4",i:["4 thin slices beef topside","150 g ricotta","30 g Parmigiano","Parsley and garlic","1 tbsp pine nuts (optional)","700 g passata","100 ml red wine","Olive oil, basil"],m:["Mix ricotta, cheese, parsley, garlic and pine nuts.","Spread on the beef, roll up and tie or pin.","Brown the rolls in oil, add wine, then passata and basil.","Simmer covered on low 1.5 to 2 hours. The sauce is great on pasta as a first course."]}
+};
+
+// Dishes: name, english, restaurant, course, price, type, recipe, note
+const D=[
+["Gamberi di Santa adagiati su purea","Local prawns on mash and spinach","cen","Starter","€30","seafood","gamberiPure"],
+["Gambero medio di Santa Margherita","Local prawn, medium","cen","Starter","€5 each","seafood","gamberiCrudi"],
+["Gamberi/Scampi grandi di Santa Margherita","Local prawns and langoustines, large","cen","Starter","€10 each","seafood","gamberiCrudi"],
+["Mix marinato: acciughe e triglie con cipolla di Tropea","Marinated anchovies and red mullet with red onion","cen","Starter","€20","seafood","marinatoAT"],
+["Salmone fresco marinato con zucchero, sale e agrumi","Salmon cured with sugar, salt and citrus","cen","Starter","€20","seafood","salmone"],
+["Caprese","Buffalo mozzarella, tomato, oregano, basil","cen","Starter","€16","veg","caprese"],
+["Prosciutto crudo con melone Cantalupo","Prosciutto with rockmelon","cen","Starter","€18","meat","prosciuttoMelone"],
+["Carpaccio di bresaola con rucola e parmigiano","Bresaola with rocket and parmesan","cen","Starter","€20","meat","bresaola"],
+["Insalata nizzarda","Salad with tomato, anchovy, egg and tuna","cen","Salad","€18","seafood","nizzarda"],
+["Rucola con scaglie di parmigiano e cipolla","Rocket, parmesan and red onion","cen","Salad","€14","veg","rucola"],
+["Insalata capricciosa","Mixed salad with carrot and buffalo mozzarella","cen","Salad","€14","veg","capricciosa"],
+["Insalata mista","Mixed salad with tomato and carrot","cen","Salad","€13","veg","mista"],
+["Tagliolini bianchi con gamberi e zucchine","Tagliolini with prawns and zucchini","cen","Pasta","€20","seafood","tagliolGamberi"],
+["Chicche della nonna con pomodoro fresco e basilico","Small potato gnocchi, fresh tomato and basil","cen","Pasta","€18","veg","chicche"],
+["Trenette al pesto","Trenette with Genovese pesto","cen","Pasta","€20","veg","pesto"],
+["Tagliolini al nero di seppia con totani","Squid-ink tagliolini with squid","cen","Pasta","€20","seafood","nero"],
+["Spaghetti alle vongole","Spaghetti with clams","cen","Pasta","€22","seafood","vongole"],
+["Penne alla Portofino","Penne with tomato, pesto and cream","cen","Pasta","€18","veg","portofino"],
+["Spaghetti dello chef","Spaghetti with fresh fish sauce","cen","Pasta","€20","seafood","chef"],
+["Penne all'arrabbiata","Penne with spicy tomato","cen","Pasta","€16","veg","arrabbiata"],
+["Spaghetti aglio, olio e peperoncino","Spaghetti with garlic, oil and chilli","cen","Pasta","€16","veg","aglioOlio"],
+["Pizza margherita","Tomato and mozzarella pizza","cen","Pasta","€12","veg","pizza","The hotel serves a frozen pizza. This is a homemade version."],
+["Tonno alla griglia","Grilled tuna","cen","Main","€26","seafood","tonno"],
+["Pesce alla griglia","Grilled fish of the day","cen","Main","€28","seafood","pesceGriglia"],
+["Verdure al forno con caprino","Roast vegetables with soft goat cheese","cen","Main","€18","veg","verdureCaprino"],
+["Omelette naturale","Plain omelette","cen","Main","€12","veg","omelette"],
+["Omelette al formaggio/cotto","Cheese and ham omelette","cen","Main","€14","meat","omelette"],
+["Composizione di formaggi","Selection of cheese","cen","Main","€18","veg","formaggi"],
+["Crostatina ai frutti di bosco","Berry tartlet","cen","Dessert","€13","sweet","crostatina"],
+["Flan al cioccolato fondente","Dark chocolate flan","cen","Dessert","€10","sweet","flanChoc"],
+["Semifreddo al torroncino","Nougat semifreddo with hot chocolate","cen","Dessert","€10","sweet","semifreddo"],
+["Panna cotta con salsa di fragole","Panna cotta with strawberry sauce","cen","Dessert","€10","sweet","pannaCotta"],
+["Fragole con gelato","Strawberries with ice cream","cen","Dessert","€12","sweet","fragole"],
+["Composizione di frutta fresca","Fresh fruit platter","cen","Dessert","€12","sweet","frutta"],
+["Frutti di bosco","Mixed berries","cen","Dessert","€10","sweet","bosco"],
+["Frutti di bosco con gelato","Mixed berries with ice cream","cen","Dessert","€13","sweet","bosco"],
+["Macedonia di frutta","Fresh fruit salad","cen","Dessert","€10","sweet","macedonia"],
+["Macedonia con gelato","Fruit salad with ice cream","cen","Dessert","€13","sweet","macedonia","Serve with 2 scoops of gelato."],
+["Ananas al Grand Marnier","Pineapple with Grand Marnier","cen","Dessert","€12","sweet","ananas"],
+["Gelati misti","Selection of ice cream","cen","Dessert","€9","sweet","gelato"],
+
+["Acciughe salate con pomodori","Salted anchovies with tomatoes","lig","Starter","€16","seafood","acciugheSalate"],
+["Mozzarella, pomodori e acciughe salate","Mozzarella, tomato and salted anchovies","lig","Starter","€16","seafood","mozzAcciughe"],
+["Acciughe al limone","Lemon-cured anchovies with tomato","lig","Starter","€16","seafood","acciugheLimone"],
+["Muscoli (cozze) alla marinara","Mussels marinara","lig","Starter","€16","seafood","muscoliMarinara"],
+["Mosciame di tonno con pomodori","Dried tuna with tomatoes","lig","Starter","€18","seafood","mosciame"],
+["Carpaccio di spada affumicato con pomodori","Smoked swordfish with tomatoes","lig","Starter","€18","seafood","spada"],
+["Carpaccio di tonno affumicato al timo","Thyme smoked tuna with tomatoes","lig","Starter","€19","seafood","tonnoTimo"],
+["Antipasto misto di mare","Mixed seafood starter","lig","Starter","€22","seafood","antipastoMare"],
+["Lasagnette al pesto","Fresh pasta sheets with pesto","lig","Pasta","€16","veg","lasagnettePesto"],
+["Lasagnette al sugo","Fresh pasta sheets with ragù","lig","Pasta","€16","meat","lasagnetteSugo"],
+["Spaghetti alla marinara (ragù di muscoli)","Spaghetti with mussel sauce","lig","Pasta","€18","seafood","musselRagu"],
+["Spaghetti al sugo di seppioline e totanetti","Spaghetti with baby cuttlefish and squid","lig","Pasta","€20","seafood","seppioline"],
+["Fritto di calamari","Fried squid","lig","Main","","seafood","fritto"],
+["Fritto misto di pesce","Fried squid, anchovies, red mullet and prawns","lig","Main","","seafood","frittoMisto"],
+["Fritto di calamari e gamberi","Fried squid and local prawns","lig","Main","","seafood","fritto","Add 8 prawns and fry them 1 to 2 min."],
+["Calamaretti alla griglia","Grilled baby squid","lig","Main","","seafood","calamariGriglia"],
+["Pesce alla griglia (orata)","Grilled gilthead bream","lig","Main","","seafood","pesceGriglia"],
+["Totanetti nostrani fritti","Fried baby squid","lig","Main","","seafood","fritto","Keep the baby squid whole."],
+["Moscardini novelli fritti, alla griglia o in umido","Baby octopus fried, grilled or stewed","lig","Main","","seafood","moscardini"],
+["Insalata con pomodori","Green salad and tomatoes","lig","Side","","veg","mista"],
+["Pomodori","Tomatoes","lig","Side","","veg","pomodori"],
+
+["Ostriche spéciales De Claire","Oysters","bod","Raw bar","€5 each","seafood","ostriche"],
+["Gamberi rossi o viola","Raw red or purple prawns","bod","Raw bar","€6 each","seafood","gamberiCrudi"],
+["Scampi di Mazara del Vallo","Raw scampi","bod","Raw bar","€5 each","seafood","gamberiCrudi"],
+["Tartare di ricciola","Kingfish tartare with celery and bottarga","bod","Raw bar","€20","seafood","ricciola"],
+["Ceviche bodega","Ceviche of fish and prawns","bod","Raw bar","€18","seafood","ceviche"],
+["Acciughe fritte","Fried anchovies","bod","Starter","€12","seafood","acciugheFritte"],
+["Bresaola di tonno","Tuna bresaola, buffalo mozzarella, basil sauce","bod","Starter","€18","seafood","bresaolaTonno"],
+["Polpettine di baccalà","Salt cod balls with eggplant caponata","bod","Starter","€12","seafood","baccala"],
+["Impepata di muscoli la bodega","Peppered mussels with focaccia","bod","Starter","€15","seafood","impepata"],
+["Zuppetta bianca di conchiglie","White shellfish soup","bod","Starter","€18","seafood","zuppetta"],
+["Spaghettone con vongole","Thick spaghetti with clams","bod","Pasta","€18 / €22 with bottarga","seafood","vongole","Use spaghettone. For €22 version, grate mullet bottarga over the top."],
+["Spaghettone arrabbiata di mare","Spicy seafood spaghettone with prawn bisque","bod","Pasta","€20","seafood","arrabbiataMare"],
+["Grande scoglio","Taglierini with scampi, prawns, squid, mussels, clams","bod","Pasta","€24","seafood","scoglio"],
+["Pacchero camoglino","Paccheri with anchovy, fish, tomato, crumbs and pine nuts","bod","Pasta","€18","seafood","pacchero"],
+["Frittura di pesce la bodega","Fried prawns, squid, anchovies, small fish and vegetables","bod","Main","€24","seafood","frittoMisto","Add strips of zucchini to the fry."],
+["Grigliata di crostacei e molluschi","Grilled prawns, scampi, squid, cuttlefish with potatoes","bod","Main","€32","seafood","grigliata"],
+["Pescato del giorno alla ligure","Fish of the day baked Ligurian style","bod","Main","€26 to €28","seafood","pesceLigure"],
+["La piovra","Octopus stewed with tomatoes","bod","Main","€22","seafood","piovra"],
+["Insalata siciliana","Fennel, orange, prawns and dill","bod","Salad","€16","seafood","siciliana"],
+["Ensalada bodega","Leaves, salmon, avocado, guacamole, sesame","bod","Salad","€18","seafood","bodegaSalad"],
+["Verdure grigliate","Grilled vegetables","bod","Side","€10","veg","verdureGrigliate"],
+["Insalata mista","Mixed salad","bod","Side","€6","veg","mista"],
+["Patatine fritte","Fries","bod","Side","€5","veg","fries"],
+["Patate dolci fritte","Sweet potato fries","bod","Side","€7","veg","fries"],
+["Tiramisù","Tiramisu","bod","Dessert","€7","sweet","tiramisu"],
+["Tarte tatin con gelato alla crema","Tarte tatin with ice cream","bod","Dessert","€8","sweet","tatin"],
+["Cheesecake","Cheesecake","bod","Dessert","€7","sweet","cheesecake"],
+["Flan de caramelo","Caramel flan","bod","Dessert","€7","sweet","flanCaramelo"],
+
+["Zizzona di bufala con pomodorini e basilico","Large buffalo mozzarella with cherry tomatoes","can","Starter","€20","veg","caprese","Use one large mozzarella and cherry tomatoes."],
+["Burrata di Andria, pomodorini e basilico","Burrata with cherry tomatoes and basil","can","Starter","€10","veg","burrata"],
+["Piatto di verdure miste grigliate (fredde)","Cold grilled vegetables in olive oil","can","Starter","€15","veg","verdureGrigliate"],
+["Acciughe del mar Cantabrico con burro","Cantabrian anchovies with butter","can","Starter","€14","seafood","acciugheBurro"],
+["Fior di zucca ripieni di mozzarella e prosciutto","Zucchini flowers with mozzarella and ham","can","Starter","€12","meat","fiori"],
+["Prosciutto e mozzarella di bufala","Prosciutto and buffalo mozzarella","can","Starter","€18","meat","prosciuttoMozz"],
+["Prosciutto e fior di latte","Prosciutto and braided mozzarella","can","Starter","€15","meat","prosciuttoMozz"],
+["Prosciutto e melone","Prosciutto and melon","can","Starter","€12","meat","prosciuttoMelone"],
+["Misto salumi e formaggi","Cured meats and cheeses","can","Starter","€18","meat","taglieri"],
+["Piatto di prosciutto crudo Riserva Cantinaccia","House prosciutto","can","Starter","€12","meat","piattoProsciutto"],
+["Piatto di prosciutto crudo Cinta Senese DOP","Cinta Senese prosciutto from Siena","can","Starter","€15","meat","piattoProsciutto"],
+["Bresaola con parmigiano, rucola e pomodorini","Bresaola, 24 month parmesan, rocket, tomatoes","can","Starter","€20","meat","bresaola"],
+["Bresaola naturale","Plain bresaola","can","Starter","€15","meat","bresaola"],
+["Piatto di formaggi","Cheese plate","can","Starter","€20","veg","formaggi"],
+["Piatto di speck con formaggi di cacio","Speck with cheeses","can","Starter","€15","meat","taglieri","Use speck and caciocavallo or pecorino only."],
+["Insalata di polpo","Octopus salad","can","Starter","€18","seafood","polpo"],
+["Insalata Tropea","Tomato, tuna, corn, leaves and onion","can","Salad","€15","seafood","tropea"],
+["Insalata caprese","Tomato, mozzarella and basil","can","Salad","€15","veg","caprese"],
+["Insalata di agrumi","Citrus, rocket and walnuts","can","Salad","€15","veg","agrumi"],
+["Insalata Amalfi","Leaves, grilled vegetables, mozzarella, tomato","can","Salad","€15","veg","amalfi"],
+["Ravioli ripieni di burrata con salsa di pomodorini","Burrata ravioli, cherry tomato sauce","can","Pasta","€16","veg","ravioli"],
+["Ravioli di burrata con gorgonzola, noci e speck","Burrata ravioli, gorgonzola, walnuts, speck","can","Pasta","€18","meat","gorgonzola"],
+["Scialatielli allo scoglio","Homemade pasta with seafood and tomato","can","Pasta","€25","seafood","scoglio","Use scialatielli, short thick fresh noodles."],
+["Gnocchi alla sorrentina","Gnocchi with tomato and mozzarella","can","Pasta","€12","veg","sorrentina"],
+["Gnocchi gorgonzola, noci e speck","Gnocchi with gorgonzola, walnuts, speck","can","Pasta","€14","meat","gorgonzola"],
+["Lasagna","Beef lasagna","can","Pasta","€12","meat","lasagna"],
+["Spaghetti con 3 polpette","Spaghetti with 3 beef meatballs","can","Pasta","€14","meat","polpette"],
+["Spaghetti alla Peppiniello","Spaghetti with tuna, olives, cherry tomatoes","can","Pasta","€14","seafood","peppiniello"],
+["Spaghetti allo scugnizzo","Spaghetti with fresh cherry tomatoes","can","Pasta","€12","veg","scugnizzo"],
+["Spaghetti alle vongole","Spaghetti with clams","can","Pasta","€18","seafood","vongole"],
+["Spaghetti alle cozze","Spaghetti with mussels","can","Pasta","€14","seafood","musselRagu","Lighter version: skip the passata, add 6 cherry tomatoes."],
+["Spaghetti con polpo","Spaghetti with octopus and cherry tomatoes","can","Pasta","€18","seafood","spaghettiPolpo"],
+["Penne alla Cantinaccia","Penne with tomato, mushrooms and prosciutto","can","Pasta","€11","meat","cantinaccia"],
+["Penne alla siciliana","Penne with tomato, eggplant and mozzarella","can","Pasta","€12","veg","penneSiciliana"],
+["Penne al salmone","Penne with smoked salmon and cream","can","Pasta","€13","seafood","salmonePenne"],
+["Paccheri al baccalà","Paccheri with salt cod, olives and capers","can","Pasta","€16","seafood","paccheriBaccala"],
+["Mazzancolle alla brace","Grilled king prawns (4)","can","Main","€20","seafood","mazzancolle"],
+["Filetto di orata alla brace","Grilled sea bream fillet","can","Main","€16","seafood","orata"],
+["Calamaro alla brace","Grilled calamari","can","Main","€16","seafood","calamariGriglia"],
+["Frittura di pesce","Fried calamari, prawns and fish","can","Main","€20","seafood","frittoMisto"],
+["Frittura solo calamari","Fried calamari","can","Main","€18","seafood","fritto"],
+["Sauté di frutti di mare","Sautéed clams, mussels and razor clams","can","Main","€24","seafood","zuppetta"],
+["Polpo alla brace","Grilled octopus","can","Main","€20","seafood","polpoBrace"],
+["Misto pesce alla brace (for 2)","Grilled prawns, calamari, bream and octopus","can","Main","€55","seafood","grigliata"],
+["Costata di scottona","Scottona rib eye, min 500 g","can","Main","€60/kg","meat","bistecca"],
+["T-bone di scottona","Scottona T-bone, min 500 g","can","Main","€60/kg","meat","bistecca"],
+["Tagliata di manzo","Sliced beef steak, min 300 g","can","Main","€60/kg","meat","tagliata"],
+["Filetto di scottona","Scottona fillet, min 300 g","can","Main","€70/kg","meat","bistecca"],
+["Misto di carni (for 2)","Grilled chicken, sausage and beef","can","Main","€40","meat","mistoCarni"],
+["Cosciotto di pollo disossato","Grilled boneless chicken leg","can","Main","€13","meat","pollo"],
+["Salsiccia alla brace","Grilled pork sausage","can","Main","€12","meat","salsiccia"],
+["Costoletta di maiale","Pork chop","can","Main","€35/kg","meat","maiale"],
+["Scaloppa al limone","Pork escalope, lemon sauce","can","Main","€12","meat","scaloppine","Use the lemon sauce."],
+["Scaloppa ai funghi","Pork escalope, mushroom sauce","can","Main","€15","meat","scaloppine","Use the mushroom sauce."],
+["Scaloppa al vino bianco","Pork escalope, white wine sauce","can","Main","€12","meat","scaloppine","Use the white wine sauce."],
+["Miracolo San Gennaro","Ricotta-filled beef rolls in tomato sauce","can","Main","€18","meat","sanGennaro"],
+["Piatto di verdure grigliate (fredde)","Cold grilled vegetables","can","Side","€6","veg","verdureGrigliate"],
+["Patate fresche fritte","Fresh fries","can","Side","€5","veg","fries"],
+["Patate al forno","Roast potatoes","can","Side","€5","veg","patateForno"],
+["Insalata verde","Green salad","can","Side","€4","veg","mista","Leaves only."],
+["Insalata di pomodorini","Cherry tomato salad","can","Side","€6","veg","pomodori"],
+["Insalata pomodori di Sorrento","Sorrento tomato salad","can","Side","€10","veg","pomodori"],
+["Insalata mista","Mixed salad","can","Side","€5","veg","mista"],
+["Piatto di olive miste e verdure sott'olio","Olives and pickled vegetables","can","Side","€10","veg","olive"],
+["Piatto verdure stufate","Stewed seasonal vegetables","can","Side","€6 / €15","veg","stufate"],
+["Parmigiana di melanzane","Eggplant parmigiana","can","Side","€10","veg","parmigiana"]
+].map((d,id)=>({id,n:d[0],e:d[1],r:d[2],c:d[3],p:d[4],t:d[5],k:d[6],note:d[7]||""}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+D.forEach(d=>{const r=R[d.k];d.hay=norm([d.n,d.e,d.c,RESTS[d.r],r?r.i.join(" "):""].join(" "))});
+
+let state={q:"",t:"all",r:"all"};
+try{const s=JSON.parse(localStorage.getItem("menuState")||"{}");if(s.t)state.t=s.t;if(s.r)state.r=s.r}catch(e){}
+
+$("#rest").innerHTML='<option value="all">All restaurants</option>'+Object.entries(RESTS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+$("#rest").value=state.r;
+
+function chips(){
+  const counts={};D.forEach(d=>counts[d.t]=(counts[d.t]||0)+1);
+  $("#chips").innerHTML=Object.entries(TYPES).map(([k,v])=>`<button class="chip" data-t="${k}" aria-pressed="${state.t===k}">${k==="all"?"":`<span class="dot ${k}"></span>`}${v}</button>`).join("");
+}
+const COURSES=[["Raw bar","Crudi","Raw bar"],["Starter","Antipasti","Starters"],["Salad","Insalate","Salads"],["Pasta","Primi","Pasta and pizza"],["Main","Secondi","Main courses"],["Side","Contorni","Side dishes"],["Dessert","Dolci","Desserts"]];
+function row(d){return `<button class="dish" data-id="${d.id}"><span class="top"><span class="nm">${esc(d.n)}</span><span class="lead"></span><span class="pr">${esc(d.p||"")}</span></span><span class="en">${esc(d.e)}</span><span class="meta"><span class="dot ${d.t}"></span>${esc(TYPES[d.t])} · ${esc(RESTS[d.r].split(" (")[0])}</span></button>`}
+function render(){
+  const words=norm(state.q).split(/\s+/).filter(Boolean);
+  const list=D.filter(d=>(state.t==="all"||d.t===state.t)&&(state.r==="all"||d.r===state.r)&&words.every(w=>d.hay.includes(w)));
+  $("#count").textContent=`${list.length} dish${list.length===1?"":"es"}`;
+  $("#list").innerHTML=list.length?COURSES.map(([c,it,en])=>{const g=list.filter(d=>d.c===c);return g.length?`<section class="course"><h2>${it}</h2><span class="it">${en}</span>${g.map(row).join("")}</section>`:""}).join(""):'<p class="empty">Nothing matches. Try another word or clear the filters.</p>';
+  try{localStorage.setItem("menuState",JSON.stringify({t:state.t,r:state.r}))}catch(e){}
+}
+function open(id){
+  const d=D[id],r=R[d.k];
+  $("#panel").innerHTML=`<div class="ptile"></div><button class="close" id="x" aria-label="Close">×</button>
+  <div class="pin"><h3 class="t">${esc(d.n)}</h3><p class="sub">${esc(d.e)}</p>
+  <div class="where"><span class="dot ${d.t}"></span> ${esc(TYPES[d.t])} · ${esc(d.c)}<br>${esc(RESTS[d.r])}<br>Menu price <b>${esc(d.p||"not listed")}</b></div>
+  ${d.note?`<div class="note">${esc(d.note)}</div>`:""}</div>
+  <div class="body"><p class="lab">Ingredienti</p><p class="sub" style="text-align:center">Serves ${esc(r.s||"2")}</p>
+  <ul class="ing">${r.i.map((x,i)=>`<li><input type="checkbox" id="c${i}"><label for="c${i}">${esc(x)}</label></li>`).join("")}</ul>
+  <p class="lab">Preparazione</p><ol>${r.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
+  <button class="copy" id="cp">Copy recipe</button></div>`;
+  $("#sheet").classList.add("on");$("#x").focus();
+  $("#x").onclick=close;
+  $("#cp").onclick=async()=>{const t=`${d.n}\n${d.e}\n\nIngredients\n${r.i.map(x=>"- "+x).join("\n")}\n\nMethod\n${r.m.map((x,i)=>`${i+1}. ${x}`).join("\n")}${d.note?"\n\nNote: "+d.note:""}`;try{await navigator.clipboard.writeText(t);$("#cp").textContent="Copied"}catch(e){$("#cp").textContent="Copy not allowed here"}};
+}
+function close(){$("#sheet").classList.remove("on")}
+
+$("#q").addEventListener("input",e=>{state.q=e.target.value;render()});
+$("#rest").addEventListener("change",e=>{state.r=e.target.value;render()});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;state.t=b.dataset.t;chips();render()});
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".dish");if(b)open(+b.dataset.id)});
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+chips();render();
+}
+</script>
+<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}))}</script>
+</body>
+</html>
