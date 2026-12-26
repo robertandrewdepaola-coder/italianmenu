@@ -241,7 +241,7 @@ ul.dishes li{padding:6px 0;border-bottom:1px dotted var(--line);font-style:itali
 <footer><p class="foot" id="appVer" style="margin:0 0 14px"></p><div class="tiles"></div></footer>
 <script>
 // Version control: change both lines with every update, and version.json and the service worker VERSION on GitHub
-const APP_VERSION="2.5",APP_UPDATED="2026-12-26";
+const APP_VERSION="2.6",APP_UPDATED="2026-12-26";
 (function(){
  const fmt=(d,long)=>new Date(d+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:long?"long":"short",year:"numeric"});
  const where=window.DP_NATIVE?"iPhone app":/github\.io$/.test(location.hostname)?((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?"Home Screen app":"Web version"):"Claude version";
@@ -2292,6 +2292,25 @@ const TYPE_OPTS=Object.entries(TYPES).filter(([k])=>k!=="all");
 function sheetOpen(html){$("#panel").innerHTML=`<div class="ptile"></div><button class="close" id="x" aria-label="Close">×</button>`+html;
  if(!$("#sheet").classList.contains("on"))lockPage();$("#sheet").classList.add("on");$("#panel").scrollTop=0;$("#x").onclick=close}
 
+function saveRecipe(r){const at=MINE.findIndex(y=>y.k===r.k);if(at>=0)MINE[at]=r;else MINE.push(r);if(!saveMine())return null;
+ mineIn(r);let d=D.find(y=>y.k===r.k&&y.mine);
+ if(d)Object.assign(d,mineToDish(r,d.id));else{d=mineToDish(r,D.length);D.push(d)}
+ d.hay=norm([d.n,d.e,d.c,RESTS[d.r],d.note||"",d.src&&d.src.by||"",r.i.join(" ")].join(" "));return d}
+// One-tap save: recipes shared from Instagram, Meta, screenshots or websites are saved straight away
+let toastList=[],toastT=null;
+function addedToast(d){toastList.push(d);let t=document.getElementById("dpToast");
+ if(!t){t=document.createElement("div");t.id="dpToast";t.setAttribute("role","status");t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:min(92vw,460px);background:var(--card);border:2px solid var(--gold);border-radius:18px;padding:12px 16px;box-shadow:0 8px 24px rgba(10,30,70,.25);text-align:center;font-size:17px";document.body.appendChild(t)}
+ const last=toastList[toastList.length-1],n=toastList.length;
+ t.innerHTML=`<div style="font-style:italic;color:var(--mut);font-size:15px">${n>1?`Added ${n} recipes to de Paola`:"Added to de Paola"}</div><div style="font-weight:600;margin:2px 0 8px">${esc(last.n)}</div><div style="display:flex;gap:8px;justify-content:center"><button class="chip" id="tView">View</button><button class="chip" id="tEdit">Edit</button><button class="chip" id="tX">Close</button></div>`;
+ const hide=()=>{t.remove();toastList=[]};
+ document.getElementById("tView").onclick=()=>{hide();open(last.id)};
+ document.getElementById("tEdit").onclick=()=>{hide();const x=MINE.find(y=>y.k===last.k);if(x)form(x)};
+ document.getElementById("tX").onclick=hide;
+ clearTimeout(toastT);toastT=setTimeout(hide,12000)}
+window.DP_quickAdd=txt=>{const p=parseRecipe(String(txt||""));
+ if(!(p.n&&p.i.length>=2&&p.m.length>=1)){window.DP_add(txt);return{ok:false}}
+ const r={k:"my_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:p.n,e:p.e||"",c:p.c,t:p.t,s:p.s||"",i:p.i,m:p.m,tips:p.tips||[],by:p.by||"",url:p.url||"",added:new Date().toISOString().slice(0,10)};
+ const d=saveRecipe(r);if(!d)return{ok:false};render();addedToast(d);return{ok:true,n:d.n}};
 function form(x){x=x||{};const editing=!!x.k;
  sheetOpen(`<div class="pin"><p class="lab" style="margin-top:6px">${editing?"Modifica":"Nuova ricetta"}</p><p class="sub">${editing?"Edit your recipe":"Add a recipe from Instagram, Meta or anywhere"}</p></div>
  <div class="fm">
@@ -2315,11 +2334,7 @@ function form(x){x=x||{};const editing=!!x.k;
   if(r.url&&!/^https:\/\//i.test(r.url))r.url="";
   const err=m=>{$("#fErr").textContent=m;$("#fErr").hidden=false};
   if(!r.n)return err("Give the dish a name.");if(!r.i.length)return err("Add at least one ingredient.");if(!r.m.length)return err("Add at least one method step.");
-  const at=MINE.findIndex(y=>y.k===r.k);if(at>=0)MINE[at]=r;else MINE.push(r);if(!saveMine())return;
-  mineIn(r);let d=D.find(y=>y.k===r.k&&y.mine);
-  if(d)Object.assign(d,mineToDish(r,d.id));else{d=mineToDish(r,D.length);D.push(d)}
-  d.hay=norm([d.n,d.e,d.c,RESTS[d.r],d.note||"",d.src&&d.src.by||"",r.i.join(" ")].join(" "));
-  render();open(d.id)};
+  const d=saveRecipe(r);if(d){render();open(d.id)}};
 }
 
 function mineDelete(d){if(!confirm(`Delete "${d.n}" from this phone? This can't be undone unless you have a backup.`))return;
