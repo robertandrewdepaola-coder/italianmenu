@@ -241,7 +241,7 @@ ul.dishes li{padding:6px 0;border-bottom:1px dotted var(--line);font-style:itali
 <footer><p class="foot" id="appVer" style="margin:0 0 14px"></p><div class="tiles"></div></footer>
 <script>
 // Version control: change both lines with every update, and version.json and the service worker VERSION on GitHub
-const APP_VERSION="2.6",APP_UPDATED="2026-12-26";
+const APP_VERSION="2.7",APP_UPDATED="2026-12-26";
 (function(){
  const fmt=(d,long)=>new Date(d+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:long?"long":"short",year:"numeric"});
  const where=window.DP_NATIVE?"iPhone app":/github\.io$/.test(location.hostname)?((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?"Home Screen app":"Web version"):"Claude version";
@@ -2224,43 +2224,55 @@ const KW={
  starter:W("bruschett|crostin|arancin|antipast|fritter|frittell|carpacci|tartare|crudo|cocktail|tapas|soup|zupp|minestr|caponat|suppl","dip|dips"),
  side:W("contorn|side dish|roast potatoes|roasted potatoes|roast vegetables|roasted vegetables|patate al forno")};
 const HEAD={
- i:/^(ingredients?|you'?ll need|you will need|what you(?:'ll)? need|shopping list|ingredienti)\b/i,
- m:/^(instructions?|method|directions?|steps?|preparation|prep method|how to (?:make|prepare|cook)(?: it)?|procedure|to make|cooking|preparazione|procedimento)\b/i,
- t:/^(tips?|notes?|chef'?s tips?|variations?|serving suggestions?|to serve|consigli|pro tips?)\b/i,
- x:/^(prep(?:aration)? time|cook(?:ing)? time|total time|nutrition|calories|equipment|difficulty|time)\b/i};
+ x:/^(prep(?:aration)? time|cook(?:ing)? time|total time|active time|nutrition|calories|equipment|difficulty|time:)/i,
+ i:/^(the )?(ingredients?|you'?ll need|you will need|what you(?:'ll)? need|what you need|shopping list|ingredienti)\b/i,
+ m:/^(the )?(instructions?|method|directions?|steps?|preparation|prep method|how to (?:make|prepare|cook)(?: (?:it|them|this))?|what to do|procedure|to make|cooking|let's cook|preparazione|procedimento)\b/i,
+ t:/^(tips?|notes?|chef'?s tips?|variations?|serving suggestions?|to serve|consigli|pro tips?)\b/i};
 const bulletRe=/^\s*(?:[-–—•*·▪◦●○✓➤▶►]+\s+|\d{1,2}\s*[.)](?!\d)\s*|step\s*\d+\s*[:.)-]?\s*)/i;
 const clean=s=>s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,"").replace(/\*\*|__|`/g,"").replace(/^#{1,6}\s*/,"").replace(/\s+/g," ").trim();
 function guessType(n,ing){const all=n+" "+ing.join(" ");if(KW.sweet.test(n))return"sweet";if(KW.seafood.test(all))return"seafood";if(KW.meat.test(all))return"meat";if(KW.sweet.test(all)&&/\b(sugar|zucchero|chocolate|cioccolat)\b/i.test(all))return"sweet";return"veg"}
 function guessCourse(n,t){if(t==="sweet")return"Dessert";if(KW.pizza.test(n))return"Pizza";if(KW.pasta.test(n))return"Pasta";if(KW.salad.test(n))return"Salad";if(KW.side.test(n))return"Side";if(KW.starter.test(n))return"Starter";return"Main"}
 function parseRecipe(txt){
- const raw=String(txt||"").replace(/\r/g,"");
+ const raw=String(txt||"").replace(/\r/g,"").replace(/[\u2018\u2019\u02BC]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u00A0/g," ");
  const url=(raw.match(/https:\/\/(?:www\.)?(?:instagram\.com|instagr\.am|youtube\.com|youtu\.be)\/[^\s)\]]+/i)||[])[0]||"";
  const by=(raw.replace(/https?:\/\/\S+/g,"").match(/(^|\s)@([A-Za-z0-9._]{2,30})/)||[])[2]||"";
  let lines=raw.split("\n").map(l=>({b:bulletRe.test(l),num:/^\s*(?:\d{1,2}\s*[.)](?!\d)|step\s*\d+)/i.test(l),s:clean(l.replace(bulletRe,""))})).filter(l=>l.s&&!/^https?:\/\//i.test(l.s));
  let n="",sec="",ing=[],met=[],tips=[],serves="",pre="",pendM="";
- const sv=raw.match(/\b(?:serves|servings|serving size|yield|makes)\s*[:\-]?\s*([^\n]{1,40})/i);if(sv)serves=clean(sv[1]).replace(/\s*(people|persons|portions)\b.*$/i,"").replace(/[.;,]$/,"");
- for(const l of lines){
+ const sv=raw.match(/\b(?:serves|servings|serving size|yield|makes)\s*[:\-]?\s*([^\n)]{1,40})/i);if(sv)serves=clean(sv[1]).replace(/\s*(people|persons|portions)\b.*$/i,"").replace(/[.;,!]$/,"");
+ const chat=/^(want me|would you like|do you want|shall i|let me know|hope you|i hope|perfect for|great for|ideal for|this (dish|recipe) is|feel free|if you'd like|if you want|happy to|any questions|need (a|any)|let's|here's how|that's it)\b/i;
+ const looksIng=s=>s.length<100&&(/^([\d½¼¾⅓⅔⅛⅜]|a (pinch|handful|splash|knob|drizzle|bunch|few|little)|pinch|handful|splash|knob|drizzle|salt|pepper|sea salt|black pepper|juice of|zest of|olive oil|extra virgin|fresh |chopped |a squeeze)/i.test(s)||/\b\d+(\.\d+)?\s?(g|kg|ml|l|cups?|tbsp|tsp|cloves?|teaspoons?|tablespoons?|grams?|oz|lb)\b/i.test(s))&&!/^\d{1,2}\s*[.)](?!\d)/.test(s);
+ for(let idx=0;idx<lines.length;idx++){const l=lines[idx];
   let s=l.s;const bare=s.replace(/[:：]$/,"").trim();
-  const head=Object.entries(HEAD).find(([k,re])=>re.test(bare)&&bare.length<40&&!l.num);
-  if(head){sec=head[0];pre="";pendM="";continue}
-  if(!n){if(/^(sure|okay|ok|of course|absolutely|great)\b/i.test(s)&&!/recipe for/i.test(s))continue;
-   const m=s.match(/recipe for (?:a |an |the )?(.+?)(?:\s+recipe)?[:.!]*$/i)||s.match(/^here'?s (?:a |an |the |my )?(.+?)(?:\s+recipe)?[:.!]*$/i);
-   n=clean((m?m[1]:s).replace(/^recipe\s*[:\-]\s*/i,"").replace(/[:.!]+$/,"").replace(/\s+recipe$/i,""));if(n.length>70)n=n.slice(0,70).replace(/\s+\S*$/,"");continue}
+  const head=Object.entries(HEAD).find(([k,re])=>re.test(bare)&&bare.length<45&&!l.num);
+  if(head){sec=head[0];pre="";if(pendM&&sec!=="m"){met.push(pendM.replace(/: $/,""));}pendM="";continue}
+  if(!n){if(/^(sure|okay|ok|of course|absolutely|great|yes)\b/i.test(s)&&!/recipe for|here's/i.test(s))continue;
+   const m=s.match(/recipe for (?:a |an |the |my |your )?(.+?)(?:\s+recipe)?[:.!]*$/i)||s.match(/^here's (?:a |an |the |my |your |our )?(.+?)(?:\s+recipe)?[:.!]*$/i);
+   n=clean((m?m[1]:s).replace(/^recipe\s*[:\-]\s*/i,"").replace(/[:.!]+$/,"").replace(/\s+recipe$/i,""));
+   const ps=n.match(/^(.+?)\s*\(\s*((?:serves|for|makes|feeds)\b[^)]*)\)\s*$/i);if(ps){n=ps[1].trim();if(!serves)serves=ps[2].replace(/^(serves|for|makes|feeds)\s*/i,"").trim()}
+   if(n.length>80)n=n.slice(0,80).replace(/\s+\S*$/,"");continue}
   if(sec==="x")continue;
   if(/^(enjoy|buon appetito|bon app|happy cooking)\b/i.test(bare))continue;
+  if(/\?$/.test(s)||chat.test(bare))continue;
   if(/^(serves|servings|serving size|yield|makes)\b/i.test(bare)||/^(recipe (by|from|credit)|credit|source|via|inspired by|follow)\b/i.test(bare)||/^(#\S+\s*)+$/.test(s)||/instagram\.com|youtu/i.test(l.s))continue;
-  if(!sec){if(l.num)sec="m";else if(l.b)sec="i";else continue}
-  if(sec==="i"){if(!l.b&&/[:：]$/.test(s)&&s.length<40&&!/\d/.test(s)){pre=bare.replace(/^for (?:the )?/i,"").replace(/^./,c=>c.toUpperCase())+": ";continue}
-   if(!l.b&&!/\d/.test(s)&&s.length>60&&l.num===false&&ing.length){continue}
-   ing.push(pre+s);pre="";continue}
-  if(sec==="m"){if(!l.num&&/[:：]$/.test(s)&&s.length<50){pendM=bare+": ";continue}
+  if(!sec){if(l.num)sec="m";else if(l.b||looksIng(s))sec="i";else continue}
+  if(sec==="i"){
+   if(l.num&&ing.length){sec="m"}
+   else{
+    if(!l.b&&s.length<40&&!/\d/.test(s)&&(/[:：]$/.test(s)||/^for (the |a )?/i.test(s))){pre=bare.replace(/^for (?:the |a )?/i,"").replace(/^./,c=>c.toUpperCase())+": ";continue}
+    if(!l.b&&!looksIng(s)&&s.length>60&&/[.!]$/.test(s)&&ing.length)continue;
+    ing.push(pre+s);pre="";continue}
+  }
+  if(sec==="m"){
+   if(!l.num&&!l.b&&s.length<45&&(/[:：]$/.test(s)||(!/[.!]$/.test(s)&&idx+1<lines.length&&lines[idx+1].s.length>s.length))){if(pendM)met.push(pendM.replace(/: $/,""));pendM=bare.replace(/^step\s*\d+\s*[:.)-]?\s*/i,"")+": ";continue}
    if(!l.num&&!l.b&&met.length&&!pendM&&s.length<200&&!/^[A-Z]/.test(s)){met[met.length-1]+=" "+s;continue}
    met.push(pendM+s);pendM="";continue}
   if(sec==="t"){tips.push(s);continue}
  }
+ if(pendM)met.push(pendM.replace(/: $/,""));
  const pm=n.match(/^(.+?)\s*\(([^)]{3,70})\)$/);let e="";if(pm){n=pm[1].trim();e=pm[2].trim()}
  const t=guessType(n+" "+e,ing);
- return{n,e,s:serves,i:ing,m:met,tips,t,c:guessCourse(n+" "+ing.slice(0,3).join(" "),t),url,by:by?"@"+by:""};
+ const c=t!=="sweet"&&/appeti[sz]er|starter|antipast|canap|finger food/i.test(serves+" "+n)?"Starter":guessCourse(n+" "+ing.slice(0,3).join(" "),t);
+ return{n,e,s:serves,i:ing,m:met,tips,t,c,url,by:by?"@"+by:""};
 }
 window.DP_parse=parseRecipe;
 
