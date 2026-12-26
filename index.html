@@ -241,7 +241,7 @@ ul.dishes li{padding:6px 0;border-bottom:1px dotted var(--line);font-style:itali
 <footer><p class="foot" id="appVer" style="margin:0 0 14px"></p><div class="tiles"></div></footer>
 <script>
 // Version control: change both lines with every update (and the service worker VERSION on GitHub)
-const APP_VERSION="2.2",APP_UPDATED="2026-12-26";
+const APP_VERSION="2.3",APP_UPDATED="2026-12-26";
 (function(){const el=document.getElementById("appVer");if(!el)return;
  const d=new Date(APP_UPDATED+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"});
  const where=/github\.io$/.test(location.hostname)?((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?"Home Screen app":"Web version"):"Claude version";
@@ -2167,23 +2167,33 @@ function trolOpen(){trolRender();$("#trol").classList.add("on")}
  const q=$("#q");if(q){const b=document.createElement("button");b.type="button";b.className="vbtn";b.id="qMic";b.setAttribute("aria-label","Search by voice");b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';q.after(b);
   let sr=null;const tip=m=>{let t=$("#qTip");if(!t){t=document.createElement("p");t.id="qTip";t.className="sub";q.closest(".row").after(t)}t.textContent=m};
   const setQ=v=>{q.value=v;q.dispatchEvent(new Event("input"))};
-  // Voice search: stops by itself about 1.5 seconds after you stop talking, then shows the results
-  let on=false,silT=null;const SIL=1500,FIRST=7000;
+  // Voice search: stops by itself about 1.5 seconds after you stop talking, then shows the results.
+ // Each tap starts a fresh session; late events from an old session are ignored, so it works every time.
+  let on=false,silT=null,gen=0;const SIL=1500,FIRST=7000;
   const KB="Tap the microphone key on your keyboard and say the dish or ingredient.";
-  const finish=()=>{clearTimeout(silT);on=false;b.classList.remove("on");b.setAttribute("aria-label","Search by voice");q.blur();if(window.__qStat)window.__qStat(true)};
+  const finish=g=>{if(g!==gen)return;clearTimeout(silT);on=false;b.classList.remove("on");b.setAttribute("aria-label","Search by voice");q.blur();if(window.__qStat)window.__qStat(true)};
+  const killSr=()=>{if(sr){const x=sr;sr=null;x.onresult=x.onend=x.onerror=null;try{x.abort()}catch(e){try{x.stop()}catch(e2){}}}};
+  const startDI=(DI,g,retry)=>{let base="";
+   const arm=ms=>{clearTimeout(silT);silT=setTimeout(()=>{if(g!==gen)return;DI.stop().catch(()=>{});finish(g);if(window.__askBind)window.__askBind()},ms)};
+   DI.onPartial(({text})=>{if(g!==gen)return;setQ((base+text).trim());arm(SIL)});
+   DI.onFinal(({text})=>{if(g!==gen)return;base=base+text+" ";setQ(base.trim());arm(SIL)});
+   DI.onState(({state})=>{if(g!==gen)return;if(state==="listening"){b.classList.add("on");b.setAttribute("aria-label","Stop listening")}else if(on){finish(g);if(window.__askBind)window.__askBind()}});
+   arm(FIRST);
+   DI.start().catch(err=>{if(g!==gen)return;
+    if(!retry&&!(err&&err.code==="not_granted")){DI.stop().catch(()=>{}).finally(()=>setTimeout(()=>{if(g===gen)startDI(DI,g,true)},350));return}
+    finish(g);q.focus();tip(KB)})};
   b.onclick=()=>{const DI=(typeof DICT!=="undefined")?DICT:null;
-   if(on){clearTimeout(silT);if(DI){DI.stop().catch(()=>{})}else if(sr){try{sr.stop()}catch(e){}}return}
-   if(DI){let base="";const arm=ms=>{clearTimeout(silT);silT=setTimeout(()=>DI.stop().catch(()=>{}),ms)};
-    try{DI.onPartial(({text})=>{setQ((base+text).trim());arm(SIL)});DI.onFinal(({text})=>{base=base+text+" ";setQ(base.trim());arm(SIL)});
-     DI.onState(({state})=>{if(state==="listening"){on=true;b.classList.add("on");b.setAttribute("aria-label","Stop listening")}else if(on){finish();if(window.__askBind)window.__askBind()}});
-     setQ("");on=true;b.classList.add("on");tip("Listening… say a dish or ingredient.");arm(FIRST);
-     DI.start().catch(()=>{finish();q.focus();tip(KB)})}catch(e){finish();q.focus()}return}
+   if(on){const g=gen;gen++;clearTimeout(silT);if(DI)DI.stop().catch(()=>{});killSr();on=true;finish(gen);if(window.__askBind)window.__askBind();return}
+   const g=++gen;killSr();setQ("");on=true;b.classList.add("on");b.setAttribute("aria-label","Stop listening");tip("Listening… say a dish or ingredient.");
+   if(DI){try{startDI(DI,g,false)}catch(e){finish(g);q.focus();tip(KB)}return}
    const Rr=window.SpeechRecognition||window.webkitSpeechRecognition;
-   if(Rr){try{sr=new Rr();sr.lang="en-AU";sr.interimResults=true;sr.continuous=false;const arm=ms=>{clearTimeout(silT);silT=setTimeout(()=>{try{sr&&sr.stop()}catch(e){}},ms)};
-     sr.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;setQ(t.trim());arm(SIL)};
-     sr.onend=()=>{sr=null;finish()};sr.onerror=()=>{sr=null;finish();q.focus();tip(KB)};
-     setQ("");on=true;b.classList.add("on");tip("Listening… say a dish or ingredient.");arm(FIRST);sr.start();return}catch(e){sr=null;finish()}}
-   q.focus();tip(KB)};
+   if(Rr){try{const x=new Rr();sr=x;x.lang="en-AU";x.interimResults=true;x.continuous=false;
+     const arm=ms=>{clearTimeout(silT);silT=setTimeout(()=>{if(g!==gen)return;killSr();finish(g)},ms)};
+     x.onresult=e=>{if(g!==gen)return;let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;setQ(t.trim());arm(SIL)};
+     x.onend=()=>{if(sr===x)sr=null;finish(g)};
+     x.onerror=ev=>{if(sr===x)sr=null;const was=on;finish(g);if(was&&ev&&ev.error!=="aborted"&&ev.error!=="no-speech"){q.focus();tip(KB)}};
+     arm(FIRST);x.start();return}catch(e){killSr();finish(g)}}
+   finish(g);q.focus();tip(KB)};
  }
  if(typeof TOOLS!=="undefined")TOOLS.push({name:"add_to_shopping_list",description:"Add dishes from the app to Rob's shopping list (their ingredients are added automatically), and optionally extra items that aren't in a recipe. Use exact dish names from search_dishes or the dish list.",inputSchema:{type:"object",properties:{dishes:{type:"array",items:{type:"string"}},items:{type:"array",items:{type:"string"}}}},
   execute:({dishes,items})=>{const added=[];(dishes||[]).forEach(n=>{const d=D.find(x=>norm(x.n)===norm(n))||findDish(n);if(d){addTrol(d.n);added.push(d.n)}});(items||[]).forEach(x=>{x=String(x).trim();if(x&&!TROL.extra.includes(x))TROL.extra.push(x)});saveTrol();trolBadge();return{added,extras:items||[],note:"Rob can open the list with the Spesa button at the bottom left."}}});
