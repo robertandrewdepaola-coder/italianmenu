@@ -238,7 +238,15 @@ ul.dishes li{padding:6px 0;border-bottom:1px dotted var(--line);font-style:itali
   <p class="foot">The best-known pasta dishes of each region, north to south. Compiled from general culinary knowledge, so treat the order as a guide. Small and Alpine regions list fewer: rice, polenta and dumplings matter more there.</p>
 </main>
 </div>
-<footer><div class="tiles"></div></footer>
+<footer><p class="foot" id="appVer" style="margin:0 0 14px"></p><div class="tiles"></div></footer>
+<script>
+// Version control: change both lines with every update (and the service worker VERSION on GitHub)
+const APP_VERSION="2.1",APP_UPDATED="2026-12-26";
+(function(){const el=document.getElementById("appVer");if(!el)return;
+ const d=new Date(APP_UPDATED+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"});
+ const where=/github\.io$/.test(location.hostname)?((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?"Home Screen app":"Web version"):"Claude version";
+ el.textContent="de Paola version "+APP_VERSION+" · Updated "+d+" · "+where;})();
+</script>
 <button class="fab" id="fab" hidden aria-label="Ask a question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ask</button>
 <div class="sheet" id="askSheet" role="dialog" aria-modal="true" aria-label="Ask the kitchen"><div class="panel">
   <div class="ptile"></div><button class="close" id="askX" aria-label="Close">×</button>
