@@ -1,6 +1,6 @@
 // de Paola service worker
 // Bump VERSION whenever you upload a new index.html so old copies are cleared.
-const VERSION = "depaola-v2.1";
+const VERSION = "depaola-v2.2";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

@@ -241,7 +241,7 @@ ul.dishes li{padding:6px 0;border-bottom:1px dotted var(--line);font-style:itali
 <footer><p class="foot" id="appVer" style="margin:0 0 14px"></p><div class="tiles"></div></footer>
 <script>
 // Version control: change both lines with every update (and the service worker VERSION on GitHub)
-const APP_VERSION="2.1",APP_UPDATED="2026-12-26";
+const APP_VERSION="2.2",APP_UPDATED="2026-12-26";
 (function(){const el=document.getElementById("appVer");if(!el)return;
  const d=new Date(APP_UPDATED+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"});
  const where=/github\.io$/.test(location.hostname)?((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?"Home Screen app":"Web version"):"Claude version";
@@ -2092,7 +2092,8 @@ $("#askSheet").addEventListener("click",e=>{if(e.target.id==="askSheet")closeAsk
 $("#askF").addEventListener("submit",e=>{e.preventDefault();send($("#askQ").value)});
 $("#hints").addEventListener("click",e=>{const b=e.target.closest(".hint");if(b)send(b.textContent)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAsk()});
-let SR=null;
+let SR=null,askT=null;
+function askArm(ms){clearTimeout(askT);askT=setTimeout(()=>{if(DICT&&listening)DICT.stop().catch(()=>{});else if(SR){try{SR.stop()}catch(e){}}},ms)}
 function kbHint(){const q=$("#askQ");q.placeholder="Tap the mic on your keyboard and speak";q.focus();let t=$("#micTip");if(!t){t=document.createElement("p");t.id="micTip";t.className="sub";t.style.cssText="margin:6px 4px 0;font-size:15px";$("#askF").after(t)}t.textContent="Voice here uses your phone's own dictation: tap the microphone key on the keyboard, speak, then tap Send."}
 $("#micB").addEventListener("click",()=>{
   if(!DICT){
@@ -2100,13 +2101,14 @@ $("#micB").addEventListener("click",()=>{
     if(!R){kbHint();return}
     if(SR){try{SR.stop()}catch(e){}return}
     try{SR=new R();SR.lang="en-AU";SR.interimResults=true;base=$("#askQ").value?$("#askQ").value+" ":"";let fin="";
-      SR.onresult=e=>{let tmp="";for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript+" ";else tmp+=e.results[i][0].transcript}$("#askQ").value=base+fin+tmp};
+      SR.onresult=e=>{let tmp="";for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript+" ";else tmp+=e.results[i][0].transcript}$("#askQ").value=base+fin+tmp;askArm(1500)};
       SR.onerror=()=>{SR=null;$("#micB").classList.remove("on");kbHint()};
       SR.onend=()=>{SR=null;$("#micB").classList.remove("on");if($("#askQ").value.trim()&&fin)send($("#askQ").value)};
-      $("#micB").classList.add("on");SR.start()}catch(e){SR=null;$("#micB").classList.remove("on");kbHint()}
+      $("#micB").classList.add("on");askArm(7000);SR.start()}catch(e){SR=null;$("#micB").classList.remove("on");kbHint()}
     return}
   if(listening){DICT.stop().catch(()=>{});return}
   base=$("#askQ").value?$("#askQ").value+" ":"";
+  if(window.__askBind)window.__askBind();askArm(7000);
   DICT.start().catch(err=>{listening=false;$("#micB").classList.remove("on");if(err&&err.code==="not_granted")kbHint()});
 });
 (async()=>{
@@ -2117,10 +2119,12 @@ $("#micB").addEventListener("click",()=>{
   $("#micB").hidden=false;
   if(DICT){
     $("#micB").hidden=false;
-    DICT.onPartial(({text})=>{$("#askQ").value=base+text});
-    DICT.onFinal(({text})=>{base=base+text+" ";$("#askQ").value=base});
-    DICT.onState(({state,reason})=>{listening=state==="listening";$("#micB").classList.toggle("on",listening);$("#micB").setAttribute("aria-label",listening?"Stop listening":"Speak your question");
+    window.__askBind=()=>{
+    DICT.onPartial(({text})=>{$("#askQ").value=base+text;askArm(1500)});
+    DICT.onFinal(({text})=>{base=base+text+" ";$("#askQ").value=base;askArm(1500)});
+    DICT.onState(({state,reason})=>{if(state!=="listening")clearTimeout(askT);listening=state==="listening";$("#micB").classList.toggle("on",listening);$("#micB").setAttribute("aria-label",listening?"Stop listening":"Speak your question");
       if(!listening&&(reason==="stopped"||reason==="viewer_stopped"||reason==="silence")&&$("#askQ").value.trim())send($("#askQ").value)});
+    };window.__askBind();
   }
 })();
 
@@ -2163,11 +2167,23 @@ function trolOpen(){trolRender();$("#trol").classList.add("on")}
  const q=$("#q");if(q){const b=document.createElement("button");b.type="button";b.className="vbtn";b.id="qMic";b.setAttribute("aria-label","Search by voice");b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';q.after(b);
   let sr=null;const tip=m=>{let t=$("#qTip");if(!t){t=document.createElement("p");t.id="qTip";t.className="sub";q.closest(".row").after(t)}t.textContent=m};
   const setQ=v=>{q.value=v;q.dispatchEvent(new Event("input"))};
+  // Voice search: stops by itself about 1.5 seconds after you stop talking, then shows the results
+  let on=false,silT=null;const SIL=1500,FIRST=7000;
+  const KB="Tap the microphone key on your keyboard and say the dish or ingredient.";
+  const finish=()=>{clearTimeout(silT);on=false;b.classList.remove("on");b.setAttribute("aria-label","Search by voice");q.blur();if(window.__qStat)window.__qStat(true)};
   b.onclick=()=>{const DI=(typeof DICT!=="undefined")?DICT:null;
-   if(DI){let base=q.value?q.value+" ":"";try{DI.onPartial(({text})=>setQ(base+text));DI.onFinal(({text})=>{base=base+text+" ";setQ(base.trim())});DI.onState(({state})=>b.classList.toggle("on",state==="listening"));DI.start().catch(()=>{q.focus();tip("Tap the microphone key on your keyboard and say the dish or ingredient.")})}catch(e){q.focus()}return}
+   if(on){clearTimeout(silT);if(DI){DI.stop().catch(()=>{})}else if(sr){try{sr.stop()}catch(e){}}return}
+   if(DI){let base="";const arm=ms=>{clearTimeout(silT);silT=setTimeout(()=>DI.stop().catch(()=>{}),ms)};
+    try{DI.onPartial(({text})=>{setQ((base+text).trim());arm(SIL)});DI.onFinal(({text})=>{base=base+text+" ";setQ(base.trim());arm(SIL)});
+     DI.onState(({state})=>{if(state==="listening"){on=true;b.classList.add("on");b.setAttribute("aria-label","Stop listening")}else if(on){finish();if(window.__askBind)window.__askBind()}});
+     setQ("");on=true;b.classList.add("on");tip("Listening… say a dish or ingredient.");arm(FIRST);
+     DI.start().catch(()=>{finish();q.focus();tip(KB)})}catch(e){finish();q.focus()}return}
    const Rr=window.SpeechRecognition||window.webkitSpeechRecognition;
-   if(Rr){if(sr){try{sr.stop()}catch(e){}return}try{sr=new Rr();sr.lang="en-AU";sr.interimResults=true;sr.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;setQ(t)};sr.onend=()=>{sr=null;b.classList.remove("on")};sr.onerror=()=>{sr=null;b.classList.remove("on");q.focus();tip("Tap the microphone key on your keyboard and say the dish or ingredient.")};b.classList.add("on");sr.start();return}catch(e){sr=null}}
-   q.focus();tip("Tap the microphone key on your keyboard and say the dish or ingredient.")};
+   if(Rr){try{sr=new Rr();sr.lang="en-AU";sr.interimResults=true;sr.continuous=false;const arm=ms=>{clearTimeout(silT);silT=setTimeout(()=>{try{sr&&sr.stop()}catch(e){}},ms)};
+     sr.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;setQ(t.trim());arm(SIL)};
+     sr.onend=()=>{sr=null;finish()};sr.onerror=()=>{sr=null;finish();q.focus();tip(KB)};
+     setQ("");on=true;b.classList.add("on");tip("Listening… say a dish or ingredient.");arm(FIRST);sr.start();return}catch(e){sr=null;finish()}}
+   q.focus();tip(KB)};
  }
  if(typeof TOOLS!=="undefined")TOOLS.push({name:"add_to_shopping_list",description:"Add dishes from the app to Rob's shopping list (their ingredients are added automatically), and optionally extra items that aren't in a recipe. Use exact dish names from search_dishes or the dish list.",inputSchema:{type:"object",properties:{dishes:{type:"array",items:{type:"string"}},items:{type:"array",items:{type:"string"}}}},
   execute:({dishes,items})=>{const added=[];(dishes||[]).forEach(n=>{const d=D.find(x=>norm(x.n)===norm(n))||findDish(n);if(d){addTrol(d.n);added.push(d.n)}});(items||[]).forEach(x=>{x=String(x).trim();if(x&&!TROL.extra.includes(x))TROL.extra.push(x)});saveTrol();trolBadge();return{added,extras:items||[],note:"Rob can open the list with the Spesa button at the bottom left."}}});
@@ -2331,6 +2347,27 @@ $("#bkR").onclick=backupOpen;
 // Open a recipe from a link such as …#r=vongoleIS
 function fromHash(){const m=location.hash.match(/^#r=([\w-]+)/);if(!m)return;const d=D.find(y=>y.k===m[1]);if(d)open(d.id)}
 window.addEventListener("hashchange",fromHash);fromHash();
+})();
+// ---- Search feedback: a clear result line under the search box ----
+(function(){
+const bar=$("#viewC .bar");if(!bar)return;
+const st=document.createElement("div");st.id="qStat";st.className="qstat";st.hidden=true;st.setAttribute("aria-live","polite");bar.appendChild(st);
+const css=document.createElement("style");css.textContent=`.qstat{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:820px;margin:8px auto 0;font-size:16px;font-style:italic;color:var(--blu)}.qstat b{font-style:normal;font-weight:600}.qstat.none{color:#c0392b}.qstat button{font:600 15px "Cormorant Garamond",serif;font-variant:small-caps;min-height:34px;padding:2px 14px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--blu);cursor:pointer}@keyframes qflash{from{background:light-dark(#f3efe4,#11294b)}}.qstat.flash{animation:qflash 1.2s;border-radius:999px}`;document.head.appendChild(css);
+let lastQ="";
+function upd(fromVoice){const qv=state.q.trim();const tipEl=$("#qTip");if(fromVoice&&tipEl)tipEl.textContent="";
+ if(!qv){st.hidden=true;lastQ="";return}
+ const n=parseInt($("#count").textContent,10)||0;
+ st.className="qstat"+(n?"":" none");
+ st.innerHTML=(n?`<span><b>${n}</b> dish${n===1?"":"es"} found for “${esc(qv)}”</span>`:`<span>Nothing found for “${esc(qv)}”. Try another word.</span>`)+`<button type="button" id="qClear">Clear search</button>`;
+ st.hidden=false;
+ $("#qClear").onclick=()=>{const q=$("#q");q.value="";q.dispatchEvent(new Event("input"));q.blur()};
+ if(fromVoice){st.classList.add("flash")}
+ if(qv!==lastQ&&!document.body.classList.contains("locked")){const c=$("#count");const top=c.getBoundingClientRect().top+window.scrollY-bar.offsetHeight-6;if(window.scrollY>top+10)window.scrollTo({top,behavior:"smooth"})}
+ lastQ=qv}
+const baseRender=render;render=function(){baseRender();upd(false)};
+window.__qStat=upd;
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#q").blur();upd(true)}});
+upd(false);
 })();
 window.DP={D,RESTS,lock:lockPage,close,open,hasAsk:()=>!!SAMPLE,askR:r=>{if(!SAMPLE)return false;close();openAsk(Object.assign({isR:1},r));return true},ask:q=>{if(!SAMPLE)return false;openAsk(null);send(q);return true}};
 }
