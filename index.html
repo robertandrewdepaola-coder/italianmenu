@@ -241,10 +241,10 @@ ul.dishes li{padding:6px 0;border-bottom:1px dotted var(--line);font-style:itali
 <footer><p class="foot" id="appVer" style="margin:0 0 14px"></p><div class="tiles"></div></footer>
 <script>
 // Version control: change both lines with every update, and version.json and the service worker VERSION on GitHub
-const APP_VERSION="2.4",APP_UPDATED="2026-12-26";
+const APP_VERSION="2.5",APP_UPDATED="2026-12-26";
 (function(){
  const fmt=(d,long)=>new Date(d+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:long?"long":"short",year:"numeric"});
- const where=/github\.io$/.test(location.hostname)?((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?"Home Screen app":"Web version"):"Claude version";
+ const where=window.DP_NATIVE?"iPhone app":/github\.io$/.test(location.hostname)?((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone?"Home Screen app":"Web version"):"Claude version";
  const foot=document.getElementById("appVer");if(foot)foot.textContent="de Paola version "+APP_VERSION+" · Updated "+fmt(APP_UPDATED,true)+" · "+where;
  const css=document.createElement("style");css.textContent=`.vtop{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px auto 0;font-size:15px;color:var(--mut)}.vtop .vpill{font:600 14px "Cormorant Garamond",serif;font-variant:small-caps;border:1px solid var(--gold);border-radius:999px;padding:2px 12px;color:var(--blu)}.vtop .vok{color:#2e7d32}.vtop .vnew{color:#c0392b;font-weight:600}.vtop button{font:600 14px "Cormorant Garamond",serif;font-variant:small-caps;min-height:32px;padding:2px 14px;border-radius:999px;border:1px solid var(--blu);background:var(--blu);color:#fff;cursor:pointer}`;document.head.appendChild(css);
  const top=document.createElement("div");top.className="vtop";top.id="appVerTop";
@@ -2364,6 +2364,8 @@ function backupOpen(){const n=MINE.length;
  $("#rGo").onclick=()=>restore($("#rTxt").value)}
 
 $("#addR").onclick=()=>form();
+// The iPhone app hands over recipes shared from Instagram or Meta
+window.DP_add=t=>{if(document.getElementById("viewC").hidden){const tc=document.getElementById("tabC");if(tc)tc.click()}form();const pa=$("#fPaste");if(pa){pa.value=String(t||"");pa.dispatchEvent(new Event("input"))}};
 $("#bkR").onclick=backupOpen;
 
 // Open a recipe from a link such as …#r=vongoleIS
